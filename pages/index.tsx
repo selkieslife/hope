@@ -141,4 +141,5 @@ export default function Home() {
       `}</style>
     </>
   )
+  <img src="https://tracker.metricool.com/c3po.jpg?hash=b2dcb5c674af2f1bb19610e638fa7cf"/>
 }
