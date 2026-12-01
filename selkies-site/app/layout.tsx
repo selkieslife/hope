@@ -1,0 +1,40 @@
+import type { Metadata } from 'next';
+import './globals.css';
+import { BusinessSchema, Footer, Masthead, StickyBar } from '@/components/Chrome';
+import { modeBootstrapScript } from '@/lib/mode';
+import { site } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: site.titleSuffix,
+  description: site.oneLiner,
+  openGraph: {
+    title: site.titleSuffix,
+    description: site.oneLiner,
+    type: 'website',
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        {/* Sets data-mode before first paint, so a guest who scans a table
+            never sees the outside-mode layout flash first. */}
+        <script dangerouslySetInnerHTML={{ __html: modeBootstrapScript }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Karla:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+        <BusinessSchema />
+      </head>
+      <body>
+        <Masthead />
+        <main>{children}</main>
+        <Footer />
+        <StickyBar />
+      </body>
+    </html>
+  );
+}
