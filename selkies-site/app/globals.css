@@ -670,3 +670,202 @@ html:not([data-mode='cafe']) .only-cafe {
     font-size: 0.85rem;
   }
 }
+
+/* ---------------------------------------------------------------- */
+/* Home: hero deck, pills, visit                                     */
+/* ---------------------------------------------------------------- */
+
+.home-hero__grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.home-hero__title {
+  font-size: clamp(2.4rem, 8vw, 4.2rem);
+  line-height: 1.04;
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 52rem) {
+  .home-hero__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.deck {
+  width: 100%;
+  max-width: 30rem;
+  justify-self: center;
+}
+
+.deck__stage {
+  position: relative;
+  aspect-ratio: 1.29;
+}
+
+.deck__sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  border-radius: 6px;
+  box-shadow: 0 10px 22px -12px rgba(22, 49, 76, 0.35);
+}
+.deck__sheet--a {
+  transform: rotate(-6deg);
+}
+.deck__sheet--b {
+  transform: rotate(-2.5deg);
+}
+
+.postcard {
+  position: absolute;
+  inset: 0;
+  transform: rotate(1.5deg);
+  background: var(--white);
+  border-radius: 6px;
+  box-shadow: 0 14px 26px -12px rgba(22, 49, 76, 0.4);
+}
+
+.postcard__front {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.6rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.postcard__front img {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.postcard__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.7rem 0.3rem 0.2rem;
+}
+
+.postcard__name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.postcard__cue {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.postcard__back {
+  height: 100%;
+  overflow: auto;
+  padding: var(--space-5);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.postcard__back p {
+  margin-bottom: var(--space-3);
+}
+
+.postcard__title {
+  margin-bottom: var(--space-3);
+}
+
+.postcard__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: 0.9rem;
+}
+
+.postcard__flip {
+  margin-top: var(--space-3);
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.deck__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.circle {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.circle:hover {
+  background: var(--white);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  margin: var(--space-5) 0;
+  padding: 0;
+}
+
+.home-visit {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.home-visit__photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+@media (min-width: 52rem) {
+  .home-visit {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 40rem) {
+  .deck__stage {
+    aspect-ratio: 0.95;
+  }
+  .postcard__back {
+    padding: var(--space-4);
+    font-size: 0.92rem;
+  }
+  .postcard__title {
+    font-size: 1.35rem;
+  }
+}

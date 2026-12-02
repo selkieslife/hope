@@ -1,136 +1,140 @@
 import Link from 'next/link';
-import { allCountries, allProducts, allTables } from '@/lib/content';
-import { verifyBeforeLaunch } from '@/lib/site';
+import {
+  countriesOnMenu,
+  isApproved,
+  primaryCountryForProduct,
+  productBySlug,
+  storyFor,
+} from '@/lib/content';
+import { site } from '@/lib/site';
+import { PostcardDeck, type Postcard } from '@/components/PostcardDeck';
 
 /**
- * PLACEHOLDER. This is not the home page.
- *
- * The home page is the last thing to be built, deliberately: it is the page
- * where the theme, the hook and the route upstairs all have to land in the
- * first five seconds, and it is much easier to write once the pages it points
- * at actually exist.
- *
- * Until then this is a review index — every page that has been built, plus
- * the list of facts nobody has confirmed yet. Delete this file when the real
- * home page is written.
+ * Home. The deck is the first thing seen: one postcard per signature item that
+ * has a photograph. Add a slug here once its photo is in /public/img/products.
  */
-export default function ReviewIndex() {
-  const products = allProducts();
-  const countries = allCountries();
+const deckSlugs = [
+  'japanese-cream-puff',
+  'rigo-jancsi',
+  'tiramisu',
+  'dark-chocolate-babka',
+];
+
+function buildDeck(): Postcard[] {
+  const cards: Postcard[] = [];
+  for (const slug of deckSlugs) {
+    const product = productBySlug(slug);
+    const story = storyFor(slug);
+    if (!product || !product.image || !story) continue;
+    const country = primaryCountryForProduct(slug);
+    cards.push({
+      slug,
+      name: product.name,
+      image: product.image,
+      imageAlt: product.imageAlt,
+      from: country?.name ?? '',
+      fromSlug: country?.slug ?? '',
+      hook: story.hook,
+      taste: story.taste,
+      howToEat: story.howToEat,
+      approved: isApproved(story),
+    });
+  }
+  return cards;
+}
+
+export default function Home() {
+  const cards = buildDeck();
+  const countries = countriesOnMenu();
 
   return (
     <>
-      <section className="section wrap">
-        <p className="eyebrow">Internal — not the home page</p>
-        <h1>Selkie&rsquo;s site, build review</h1>
-        <p className="lede">
-          The content model, the commercial pages and the World are built. The
-          home page comes last, once these are signed off.
-        </p>
-        <p className="meta">
-          {products.length} items · {countries.length} countries ·{' '}
-          {allTables().length} tables
-        </p>
-      </section>
-
-      <section className="section ground-white">
-        <div className="wrap">
-          <h2>Commercial pages</h2>
-          <ul className="cards">
-            <li className="card">
-              <Link href="/menu">
-                <h3>The World Menu</h3>
+      <section className="section ground-pink home-hero">
+        <div className="wrap home-hero__grid">
+          <div>
+            <p className="eyebrow">The Walk, Hiranandani Estate, Thane</p>
+            <h1 className="home-hero__title">{site.tagline}</h1>
+            <p className="lede">{site.oneLiner}</p>
+            <div className="actions">
+              <Link className="btn btn--primary" href="/menu">
+                Open the World Menu
               </Link>
-              <p>
-                One menu, two views. Opens on countries outside, on cravings in
-                the cafe.
-              </p>
-            </li>
-            <li className="card">
-              <Link href="/cakes">
-                <h3>Cakes</h3>
+              <Link className="btn" href="/visit">
+                Find us upstairs
               </Link>
-              <p>Built to rank for &ldquo;custom cake Thane&rdquo;. Quote only.</p>
-            </li>
-            <li className="card">
-              <Link href="/gifting/corporate">
-                <h3>Corporate gifting</h3>
-              </Link>
-              <p>Its own shareable preview, for forwarding to procurement.</p>
-            </li>
-            <li className="card">
-              <Link href="/gifting/events">
-                <h3>Weddings &amp; events</h3>
-              </Link>
-              <p>Supply only. No on-site setup promised anywhere.</p>
-            </li>
-            <li className="card">
-              <Link href="/visit">
-                <h3>Visit</h3>
-              </Link>
-              <p>The walk up from the ground-floor screen, in four steps.</p>
-            </li>
-          </ul>
+            </div>
+          </div>
+          {cards.length ? <PostcardDeck cards={cards} /> : null}
         </div>
       </section>
 
       <section className="section wrap">
-        <h2>The World</h2>
-        <p>
-          Country pages are not in the nav. They are where a table QR lands and
-          where an item page leads.
+        <p className="eyebrow">The World</p>
+        <h2>Pick a country</h2>
+        <p className="lede">
+          Each one has its own table, its own story and what we bake from it.
         </p>
-        <ul className="cards">
+        <ul className="pills">
           {countries.map((country) => (
-            <li className="card" key={country.slug}>
-              <Link href={`/world/${country.slug}`}>
-                <h3>{country.name}</h3>
+            <li key={country.slug}>
+              <Link className="btn" href={`/world/${country.slug}`}>
+                {country.name}
               </Link>
-              <p>{country.hook}</p>
             </li>
           ))}
         </ul>
+        <p className="meta">
+          <Link href="/menu">Or browse everything on the World Menu</Link>
+        </p>
       </section>
 
       <section className="section ground-blue">
-        <div className="wrap">
-          <h2>Try the two modes</h2>
-          <p>
-            Open an item normally and you get the outside version. Open it
-            through a QR link and the site switches to cafe mode for three
-            hours — the sticky bar changes, the menu opens on cravings, and the
-            &ldquo;from our kitchen&rdquo; layer and pairings appear.
-          </p>
-          <div className="actions">
-            <Link className="btn" href="/menu/japanese-cream-puff">
-              Item, outside
-            </Link>
-            <Link className="btn btn--primary" href="/q/japanese-cream-puff">
-              Scan a name tag
-            </Link>
-            <Link className="btn btn--primary" href="/t/07">
-              Scan table 07
-            </Link>
-            <Link className="btn btn--primary" href="/m">
-              Scan the menu card
-            </Link>
+        <div className="wrap home-visit">
+          <img
+            className="home-visit__photo"
+            src="/img/places/inside.webp"
+            alt="Inside Selkie's"
+          />
+          <div>
+            <p className="eyebrow">Visit</p>
+            <h2>Come and taste it</h2>
+            <p>
+              {site.address.line1}, {site.address.line2}.{' '}
+              {site.address.locality}. Look for us on the{' '}
+              {site.address.floorCue}.
+            </p>
+            <div className="actions">
+              <Link className="btn btn--primary" href="/visit">
+                The walk up
+              </Link>
+              <a className="btn" href={`https://wa.me/${site.whatsapp}`}>
+                WhatsApp us
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="section wrap">
-        <h2>Before anything goes live</h2>
-        <p>
-          Nothing in this list renders as a confident claim anywhere on the
-          site. Each one either shows as an owner-fill blank or is left out.
-        </p>
-        <ul className="facts">
-          {verifyBeforeLaunch.map((entry) => (
-            <li key={entry.key}>
-              <span>{entry.what}</span>
-              <span className="tbd">{entry.status}</span>
-            </li>
-          ))}
+        <ul className="cards">
+          <li className="card">
+            <Link href="/cakes">
+              <h3>Custom cakes</h3>
+            </Link>
+            <p>Tell us the occasion and we will quote you.</p>
+          </li>
+          <li className="card">
+            <Link href="/gifting/corporate">
+              <h3>Corporate gifting</h3>
+            </Link>
+            <p>Boxes for teams and clients.</p>
+          </li>
+          <li className="card">
+            <Link href="/gifting/events">
+              <h3>Weddings &amp; events</h3>
+            </Link>
+            <p>Desserts and breads, supplied to your event.</p>
+          </li>
         </ul>
       </section>
     </>
