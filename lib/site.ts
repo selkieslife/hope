@@ -36,7 +36,7 @@ export const site = {
   maps: 'https://maps.app.goo.gl/',
 
   /** Aggregators live in Visit and the footer only -- never in the nav. */
-  swiggy: '',
+  swiggy: 'https://www.swiggy.com/direct/brand/636074?source=swiggy-direct&subSource=google',
   zomato: 'https://link.zomato.com/xqzv/rshare?id=15522515030563f98',
 
   nav: [
