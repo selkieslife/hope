@@ -159,6 +159,18 @@ img {
   font-size: 1.35rem;
   letter-spacing: 0.01em;
   text-decoration: none;
+  line-height: 0;
+}
+
+.wordmark img {
+  height: 5.5rem;
+  width: auto;
+}
+
+@media (max-width: 40rem) {
+  .wordmark img {
+    height: 4.25rem;
+  }
 }
 
 .nav {

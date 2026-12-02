@@ -5,8 +5,8 @@ export function Masthead() {
   return (
     <header className="masthead">
       <div className="wrap masthead__inner">
-        <Link href="/" className="wordmark">
-          Selkie&rsquo;s
+        <Link href="/" className="wordmark" aria-label="Selkie’s home">
+          <img src="/img/logo.png" alt="Selkie’s" width={96} height={113} />
         </Link>
         <nav className="nav" aria-label="Main">
           {site.nav.map((item) => (
