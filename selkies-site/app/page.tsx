@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import {
   countriesOnMenu,
-  isApproved,
   primaryCountryForProduct,
   productBySlug,
   storyFor,
@@ -37,7 +36,6 @@ function buildDeck(): Postcard[] {
       hook: story.hook,
       taste: story.taste,
       howToEat: story.howToEat,
-      approved: isApproved(story),
     });
   }
   return cards;

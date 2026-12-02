@@ -14,8 +14,6 @@ export interface Postcard {
   hook: string;
   taste: string;
   howToEat?: string;
-  /** False until a person has signed the story off (the fact-check gate). */
-  approved: boolean;
 }
 
 /**
@@ -49,9 +47,6 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
               <p>{card.hook}</p>
               <p className="meta">{card.taste}</p>
               {card.howToEat ? <p className="meta">{card.howToEat}</p> : null}
-              {!card.approved ? (
-                <p className="meta tbd">Draft: story not checked yet.</p>
-              ) : null}
               <div className="postcard__links">
                 <Link href={`/menu/${card.slug}`}>See it on the menu</Link>
                 {card.fromSlug ? (
