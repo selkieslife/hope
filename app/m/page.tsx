@@ -1,4 +1,9 @@
+import type { Metadata } from 'next';
 import { QrLanding } from '@/components/QrLanding';
+
+/** A redirect hop for printed QR codes, not a page: keep it out of search. */
+export const metadata: Metadata = { robots: { index: false, follow: true } };
+
 
 /**
  * The menu-card QR.

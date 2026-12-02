@@ -5,6 +5,8 @@ import { modeBootstrapScript } from '@/lib/mode';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
+  // Resolves every page's relative canonical into an absolute www URL.
+  metadataBase: new URL(site.url),
   title: site.titleSuffix,
   description: site.oneLiner,
   openGraph: {

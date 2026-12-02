@@ -31,10 +31,12 @@ export const products: Product[] = [
     craving: 'sweet',
     profile: ['light'],
     availability: 'everyday',
-    channels: ['outlet', 'gifting'],
+    // Out of distributed gift boxes: the shell is best within ~10 minutes of
+    // filling (see its story), which a box handed out over hours can't honour.
+    channels: ['outlet'],
     image: '/img/products/japanese-cream-puff.webp',
     imageAlt: 'A Japanese cream puff cut open, showing pale vanilla cream',
-    giftBoxEligible: true,
+    giftBoxEligible: false,
     originCountry: 'japan',
   },
   {

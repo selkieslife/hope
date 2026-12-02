@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   countriesOnMenu,
@@ -9,6 +10,12 @@ import {
 import { site } from '@/lib/site';
 import { PostcardDeck, type Postcard } from '@/components/PostcardDeck';
 import { CountryExplorer, type CountryEntry } from '@/components/CountryExplorer';
+
+export const metadata: Metadata = {
+  description:
+    'Explore Japanese cream puffs, tiramisu, artisan breads and coffee at Selkie’s, on the first floor of The Walk in Hiranandani Estate, Thane West.',
+  alternates: { canonical: '/' },
+};
 
 /**
  * Home. The deck is the first thing seen: one postcard per signature item that

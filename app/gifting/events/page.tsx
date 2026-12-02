@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import { allProducts } from '@/lib/content';
-import { EnquiryCta, EnquiryForm } from '@/components/Enquiry';
+import { EnquiryCta } from '@/components/Enquiry';
+import { EnquiryForm } from '@/components/EnquiryForm';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
 
 export const metadata: Metadata = {
-  title: "Desserts & breads for weddings and events | Selkie's, Thane",
+  title: "Wedding & Event Desserts in Thane | Selkie's Bakery",
   description:
-    'Bulk desserts and breads supplied for weddings, receptions and events across Thane and Mumbai. Tastings available. Supply only — your team serves.',
+    'Bulk desserts and breads for weddings, receptions and events, baked in Hiranandani Estate, Thane. Supply only: we bake, pack and deliver, your team serves.',
+  alternates: { canonical: '/gifting/events/' },
   openGraph: {
     title: "Wedding and event desserts from Selkie's",
     description:
@@ -34,10 +36,10 @@ export default function EventsPage() {
     <>
       <section className="section wrap">
         <p className="eyebrow">Gifting &amp; Catering</p>
-        <h1>Desserts and breads, baked for the numbers.</h1>
+        <h1>Desserts and breads for weddings and events</h1>
         <p className="lede">
-          Weddings, receptions, sangeets and corporate events across Thane and
-          Mumbai. We bake, portion, pack and deliver; your team or your venue
+          Baked for the numbers. Weddings, receptions, sangeets and corporate
+          events — tell us where yours is. We bake, portion, pack and deliver; your team or your venue
           sets out and serves.
         </p>
         <GiftingTabs current="events" />
@@ -78,39 +80,11 @@ export default function EventsPage() {
             <span>What we don&rsquo;t do</span>
             <span>On-site setup, staffing or service</span>
           </li>
-          <li>
-            <span>Portioning</span>
-            <span className="tbd">Owner to confirm standard portion sizes</span>
-          </li>
-          <li>
-            <span>Packing</span>
-            <span className="tbd">
-              Owner to confirm trays, boxes, individual portions
-            </span>
-          </li>
-          <li>
-            <span>Lead time</span>
-            <span className="tbd">
-              Owner to confirm, and the minimum for peak wedding season
-            </span>
-          </li>
-          <li>
-            <span>Minimum order</span>
-            <span className="tbd">Owner to confirm</span>
-          </li>
-          <li>
-            <span>Tastings</span>
-            <span className="tbd">
-              Owner to confirm how tastings are arranged
-            </span>
-          </li>
-          <li>
-            <span>Delivery</span>
-            <span className="tbd">Owner to confirm coverage and timing</span>
-          </li>
         </ul>
         <p className="meta" style={{ marginTop: '1.5rem' }}>
-          Event orders are quoted on the mix, the count and the date. Peak
+          Portion sizes, packing, lead time, minimums, tastings and delivery
+          timing depend on the mix, the count and the date, so we set them
+          out in writing in your quote. Peak
           dates go early, so it is worth asking sooner than feels necessary.
         </p>
       </section>

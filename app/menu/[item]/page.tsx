@@ -24,18 +24,15 @@ export async function generateMetadata({
   const product = productBySlug(item);
   if (!product) return {};
   const story = storyFor(item);
-  const country = primaryCountryForProduct(item);
-
-  // The title carries the words people actually search with -- the dish name
-  // plus, where there is one, the country. "What is rigo jancsi" is a real
-  // query, and this is the page that can answer it.
-  const title = country
-    ? `${product.name} — a ${country.name} classic | Selkie's, Thane`
-    : `${product.name} | Selkie's, Thane`;
+  // The title carries the words people actually search with. The dish name
+  // stays natural; the place goes in the title and the page's
+  // visit line, so the owned page can compete for "<dish> Thane" searches.
+  const title = `${product.name} in Thane West | Selkie's at The Walk`;
 
   return {
     title,
     description: story?.hook ?? product.blurb,
+    alternates: { canonical: `/menu/${product.slug}/` },
     openGraph: {
       title: `${product.name} | Selkie's`,
       description: story?.hook ?? product.blurb,
@@ -84,6 +81,10 @@ export default async function ItemPage({
         <p className="eyebrow">{primary ? primary.name : 'Ours'}</p>
 
         <h1>{product.name}</h1>
+        <p className="meta">
+          At Selkie&rsquo;s, 1st floor, The Walk, Hiranandani Estate, Thane
+          West &middot; <Link href="/visit">How to find us</Link>
+        </p>
 
         {story ? (
           <>
@@ -162,9 +163,16 @@ export default async function ItemPage({
         ) : (
           <>
             <p className="lede">{product.blurb}</p>
-            <p className="meta">
-              No story written for this one yet.
-            </p>
+            <div className="actions">
+              <Link className="btn btn--primary" href="/visit">
+                Find us upstairs
+              </Link>
+              {primary ? (
+                <Link className="btn" href={`/world/${primary.slug}`}>
+                  More from {primary.name}
+                </Link>
+              ) : null}
+            </div>
           </>
         )}
       </article>

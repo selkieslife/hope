@@ -2,10 +2,19 @@ import type { Metadata } from 'next';
 import { EnquiryCta } from '@/components/Enquiry';
 
 export const metadata: Metadata = {
-  title: "Custom cakes in Thane | Selkie's, Hiranandani Estate",
+  title: "Custom Birthday Cakes in Thane West | Selkie's",
   description:
-    'Custom celebration cakes baked in Hiranandani Estate, Thane — tiered, eggless and whole wheat options. Tell us the date and we will quote.',
+    'Plan a themed, tiered or volcano birthday cake with Selkie’s in Hiranandani Estate. Share your date, guest count and design idea for a personal quote.',
+  alternates: { canonical: '/cakes/' },
 };
+
+/** Prefilled so the first message already answers what we need to quote. */
+const cakeBrief =
+  'Hi Selkie’s, I’d like to check availability for a cake on: __\n' +
+  'It’s for __ guests.\n' +
+  'My theme or reference is: __\n' +
+  'Collection at The Walk, or delivery to: __\n' +
+  'Dietary requirements (eggless, whole wheat…): __';
 
 /**
  * Custom cakes.
@@ -23,15 +32,15 @@ export default function CakesPage() {
     <>
       <section className="section wrap">
         <p className="eyebrow">Custom cakes</p>
-        <h1>Cakes made for the day they&rsquo;re for.</h1>
+        <h1>Custom birthday and celebration cakes in Thane West</h1>
         <p className="lede">
-          Birthdays, anniversaries, first birthdays, farewells. Tell us the
+          Cakes made for the day they&rsquo;re for. Birthdays, anniversaries, first birthdays, farewells. Tell us the
           occasion, the date and roughly how many people, and we&rsquo;ll come
           back with a design and a quote.
         </p>
         <EnquiryCta
-          label="Start a cake enquiry"
-          message="Hi Selkie’s, I’d like to enquire about a custom cake."
+          label="Check my date on WhatsApp"
+          message={cakeBrief}
           source="web-cakes"
           note="We reply on WhatsApp, usually the same day."
         />
@@ -77,16 +86,6 @@ export default function CakesPage() {
         <h2>Before you ask</h2>
         <ul className="facts">
           <li>
-            <span>Notice we need</span>
-            <span className="tbd">Owner to confirm standard lead time</span>
-          </li>
-          <li>
-            <span>Weekend cakes</span>
-            <span className="tbd">
-              Owner to confirm the weekday cut-off for Saturday and Sunday
-            </span>
-          </li>
-          <li>
             <span>Eggless</span>
             <span>Available on request</span>
           </li>
@@ -98,13 +97,14 @@ export default function CakesPage() {
             <span>Collection</span>
             <span>From the cafe, 1st floor, The Walk</span>
           </li>
-          <li>
-            <span>Delivery</span>
-            <span className="tbd">Owner to confirm area and charges</span>
-          </li>
         </ul>
 
         <p className="meta" style={{ marginTop: '1.5rem' }}>
+          How much notice we need, weekend availability and delivery all
+          depend on the cake and the date. We confirm each of them in our
+          reply, before anything is booked.
+        </p>
+        <p className="meta">
           Cakes are quoted rather than priced from a list, because size,
           tiers and design change the work involved.
         </p>
@@ -119,7 +119,7 @@ export default function CakesPage() {
           </p>
           <EnquiryCta
             label="Message us about a cake"
-            message="Hi Selkie’s, I’d like a cake for:"
+            message={cakeBrief}
             source="web-cakes-foot"
           />
         </div>

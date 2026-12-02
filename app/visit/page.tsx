@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: "Find us | Selkie's, 1st floor, The Walk, Hiranandani Estate, Thane",
+  title: "Visit Selkie's Café | The Walk, Hiranandani Estate, Thane",
   description:
-    "Selkie's is on the 1st floor of The Walk in Hiranandani Estate, Thane — opposite PopTates, past Doolally. Directions, hours and parking.",
+    "Find Selkie's at Shop 1023, first floor of The Walk, Hiranandani Estate, Thane West. Open Google Maps and follow the route past PopTates.",
+  alternates: { canonical: '/visit/' },
 };
 
 /**
@@ -44,15 +45,19 @@ export default function VisitPage() {
     <>
       <section className="section wrap">
         <p className="eyebrow">Find us</p>
-        <h1>First floor. Keep walking past PopTates.</h1>
+        <h1>Visit Selkie&rsquo;s at The Walk, Hiranandani Estate</h1>
         <p className="lede">
-          Selkie&rsquo;s is at the far end of the first floor at The Walk. The
-          floor looks like it stops at PopTates and Doolally — that is the bit
-          that catches everyone out.
+          First floor. Keep walking past PopTates. Selkie&rsquo;s is at the far
+          end of the first floor at The Walk — the floor looks like it stops at
+          PopTates and Doolally, and that is the bit that catches everyone out.
+        </p>
+        <p className="meta">
+          Open 8:30am every day &middot; until midnight Mon&ndash;Thu &middot;
+          until 1am Fri&ndash;Sun
         </p>
         <div className="actions">
           <a className="btn btn--primary" href={site.maps}>
-            Open in Maps
+            Get directions
           </a>
           <a className="btn" href={`tel:${site.phone}`}>
             Call {site.phoneDisplay}
@@ -63,17 +68,12 @@ export default function VisitPage() {
       <section className="section ground-white">
         <div className="wrap">
           <h2>The walk up, in four steps</h2>
-          <p className="meta">
-            Photographs for each step still to be shot — this is the single
-            highest-value asset on the site for getting people upstairs.
-          </p>
           <ol className="cards" style={{ counterReset: 'step' }}>
             {steps.map((step, i) => (
               <li className="card" key={step.title}>
-                <div className="plate plate--wide" aria-hidden="true">
-                  photo {i + 1}
-                </div>
-                <h3 style={{ marginTop: '0.75rem' }}>
+                {/* Route photos go here, one per step, once shot. Until then
+                    the card is text-only rather than showing an empty plate. */}
+                <h3>
                   {i + 1}. {step.title}
                 </h3>
                 <p>{step.body}</p>
@@ -109,10 +109,6 @@ export default function VisitPage() {
             <span>Midnight Mon&ndash;Thu &middot; 1am Fri&ndash;Sun</span>
           </li>
           <li>
-            <span>Parking</span>
-            <span className="tbd">Owner to confirm The Walk parking</span>
-          </li>
-          <li>
             <span>Phone</span>
             <span>
               <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
@@ -129,20 +125,12 @@ export default function VisitPage() {
             others — anything built on choux pastry is best eaten here.
           </p>
           <div className="actions">
-            {site.swiggy ? (
-              <a className="btn" href={site.swiggy}>
-                Swiggy
-              </a>
-            ) : (
-              <span className="tbd">Swiggy link to add</span>
-            )}
-            {site.zomato ? (
-              <a className="btn" href={site.zomato}>
-                Zomato
-              </a>
-            ) : (
-              <span className="tbd">Zomato link to add</span>
-            )}
+            <a className="btn" href={site.swiggy}>
+              Swiggy
+            </a>
+            <a className="btn" href={site.zomato}>
+              Zomato
+            </a>
           </div>
         </div>
       </section>

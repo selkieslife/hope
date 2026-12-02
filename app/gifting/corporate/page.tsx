@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { allProducts } from '@/lib/content';
-import { EnquiryCta, EnquiryForm } from '@/components/Enquiry';
+import { EnquiryCta } from '@/components/Enquiry';
+import { EnquiryForm } from '@/components/EnquiryForm';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
 
@@ -13,13 +14,14 @@ import { Plate } from '@/components/Bits';
  * is a page with its own title and description rather than a section anchor.
  */
 export const metadata: Metadata = {
-  title: "Corporate gifting | Selkie's, Thane & Mumbai",
+  title: "Corporate Gift Hampers in Thane | Selkie's Bakery",
   description:
-    'Curated dessert and bake boxes for client gifting, staff appreciation and festive hampers. Branding options available. Delivered across Thane and Mumbai.',
+    'Planning festive gifts for employees or clients in Thane or Mumbai? Share your box count, delivery locations and date with Selkie’s for a tailored quote.',
+  alternates: { canonical: '/gifting/corporate/' },
   openGraph: {
     title: "Corporate gifting from Selkie's",
     description:
-      'Curated dessert and bake boxes for clients and teams, with branding options.',
+      'Curated dessert and bake boxes for clients and teams, quoted to your count and date.',
     type: 'website',
   },
 };
@@ -31,9 +33,9 @@ export default function CorporateGiftingPage() {
     <>
       <section className="section wrap">
         <p className="eyebrow">Gifting &amp; Catering</p>
-        <h1>Boxes worth putting your name on.</h1>
+        <h1>Corporate gift hampers from our Thane bakery</h1>
         <p className="lede">
-          Client gifts, team thank-yous and festive hampers, packed with the
+          Boxes worth putting your name on. Client gifts, team thank-yous and festive hampers, packed with the
           same bakes we sell over the counter. Tell us the number and the
           occasion and we&rsquo;ll put a proposal together.
         </p>
@@ -62,9 +64,9 @@ export default function CorporateGiftingPage() {
             ))}
           </ul>
           <p className="meta" style={{ marginTop: '1.5rem' }}>
-            Mixes are put together with you. Vegetarian, eggless and
-            nut-free boxes can be arranged — say so early and we will plan the
-            mix around it.
+            Mixes are put together with you, from bakes that travel well.
+            Tell us about dietary needs early and we&rsquo;ll tell you
+            honestly what we can do.
           </p>
         </div>
       </section>
@@ -73,35 +75,20 @@ export default function CorporateGiftingPage() {
         <h2>How it works</h2>
         <ul className="facts">
           <li>
-            <span>Minimum order</span>
-            <span className="tbd">Owner to confirm</span>
+            <span>Tell us</span>
+            <span>How many boxes, the date, and where they need to go</span>
           </li>
           <li>
-            <span>Lead time</span>
-            <span className="tbd">Owner to confirm, and festive lead time</span>
-          </li>
-          <li>
-            <span>Branding</span>
-            <span className="tbd">
-              Owner to confirm: sleeve, card, ribbon, printed box?
+            <span>We send</span>
+            <span>
+              A written proposal: the box, what goes in it, branding, delivery
+              and invoicing
             </span>
-          </li>
-          <li>
-            <span>Delivery</span>
-            <span className="tbd">
-              Owner to confirm coverage across Thane and Mumbai
-            </span>
-          </li>
-          <li>
-            <span>Single or multiple addresses</span>
-            <span className="tbd">Owner to confirm</span>
-          </li>
-          <li>
-            <span>Invoicing</span>
-            <span className="tbd">Owner to confirm GST and PO handling</span>
           </li>
         </ul>
         <p className="meta" style={{ marginTop: '1.5rem' }}>
+          Minimums, lead time, branding options, delivery to one or many
+          addresses, and GST invoicing are all confirmed in that proposal.
           Every order is quoted, because the box, the count and the branding
           all change the number. We&rsquo;ll give you a firm figure before
           anything is made.

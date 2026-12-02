@@ -1,6 +1,11 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { allProducts, productBySlug } from '@/lib/content';
 import { QrLanding } from '@/components/QrLanding';
+
+/** A redirect hop for printed QR codes, not a page: keep it out of search. */
+export const metadata: Metadata = { robots: { index: false, follow: true } };
+
 
 export const dynamicParams = false;
 

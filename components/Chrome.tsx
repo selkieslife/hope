@@ -73,9 +73,9 @@ export function Footer() {
               the footfall channel and wiring delivery into it converts walk-in
               intent into break-even orders. */}
           <p className="meta" style={{ marginTop: '0.5rem' }}>
-            {site.swiggy ? <a href={site.swiggy}>Swiggy</a> : <span className="tbd">Swiggy link to add</span>}
+            <a href={site.swiggy}>Swiggy</a>
             <br />
-            {site.zomato ? <a href={site.zomato}>Zomato</a> : <span className="tbd">Zomato link to add</span>}
+            <a href={site.zomato}>Zomato</a>
           </p>
         </div>
       </div>
@@ -85,16 +85,26 @@ export function Footer() {
 
 /**
  * One business entity on every page, matching the Google Business Profile
- * listing exactly. No self-serving rating markup: Google does not show rich
- * results for a business rating itself on its own site.
+ * listing: one physical location, one stable @id, two accurate types.
+ * No self-serving rating markup, no prices, no unverified service claims.
+ * The Menu on /menu/ carries the same @id it is linked by here.
  */
 export function BusinessSchema() {
   const data = {
     '@context': 'https://schema.org',
-    '@type': 'Bakery',
+    '@type': ['CafeOrCoffeeShop', 'Bakery'],
+    '@id': `${site.url}/#business`,
     name: site.name,
-    description: site.oneLiner,
-    url: 'https://www.selkies.in/',
+    alternateName: 'Selkie’s Café & Bakery',
+    description:
+      'A café and bakery at The Walk in Hiranandani Estate, Thane West, serving international desserts, artisan breads and coffee, and making custom celebration cakes.',
+    url: `${site.url}/`,
+    logo: `${site.url}/img/logo.png`,
+    image: [
+      `${site.url}/img/places/inside.webp`,
+      `${site.url}/img/products/japanese-cream-puff.webp`,
+      `${site.url}/img/products/tiramisu.webp`,
+    ],
     telephone: site.phone,
     servesCuisine: ['Bakery', 'Desserts', 'Coffee'],
     address: {
@@ -105,7 +115,21 @@ export function BusinessSchema() {
       postalCode: site.address.postalCode,
       addressCountry: site.address.country,
     },
-    sameAs: [site.instagram].filter(Boolean),
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: site.geo.latitude,
+      longitude: site.geo.longitude,
+    },
+    containedInPlace: { '@type': 'Place', name: 'The Walk, Hiranandani Estate' },
+    hasMap: site.maps,
+    menu: `${site.url}/menu/`,
+    hasMenu: { '@id': `${site.url}/menu/#menu` },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'WhatsApp enquiries',
+      url: `https://wa.me/${site.whatsapp}`,
+    },
+    sameAs: [site.instagram, ...site.listings],
     // Matches the Google Business Profile listing as of 2 Dec 2026. Closing
     // time is earlier than opening on Fri-Sun, which is schema.org's own
     // convention for a close past midnight.

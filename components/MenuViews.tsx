@@ -34,9 +34,16 @@ type View = 'country' | 'craving';
 export function MenuViews({
   countries,
   cravings,
+  others = [],
 }: {
   countries: CountryGroup[];
   cravings: CravingGroup[];
+  /**
+   * Items with no country of origin (most coffee and drinks). Listed under
+   * the countries so every dish is one plain link from /menu/ in the default
+   * view too, not only behind the craving toggle.
+   */
+  others?: { key: string; label: string; items: MenuRowItem[] }[];
 }) {
   // The server-rendered HTML has to match the first client render, so both
   // start on the outside default and the effect corrects it. The swap happens
@@ -75,7 +82,7 @@ export function MenuViews({
       </div>
 
       {view === 'country' ? (
-        <CountryView countries={countries} />
+        <CountryView countries={countries} others={others} />
       ) : (
         <CravingView cravings={cravings} profile={profile} onProfile={setProfile} />
       )}
@@ -83,9 +90,24 @@ export function MenuViews({
   );
 }
 
-function CountryView({ countries }: { countries: CountryGroup[] }) {
+function CountryView({
+  countries,
+  others,
+}: {
+  countries: CountryGroup[];
+  others: { key: string; label: string; items: MenuRowItem[] }[];
+}) {
   return (
     <div>
+      {others.length ? (
+        <nav className="views" aria-label="Jump to" style={{ flexWrap: 'wrap' }}>
+          {others.map((group) => (
+            <a key={group.key} href={`#${group.key}`}>
+              {group.label}
+            </a>
+          ))}
+        </nav>
+      ) : null}
       {countries.map((country) => (
         <section className="craving-group" key={country.slug}>
           <h2>
@@ -99,6 +121,14 @@ function CountryView({ countries }: { countries: CountryGroup[] }) {
           <MenuRows items={country.items} />
         </section>
       ))}
+      {others.map((group) =>
+        group.items.length ? (
+          <section className="craving-group" id={group.key} key={group.key}>
+            <h2>{group.label}</h2>
+            <MenuRows items={group.items} />
+          </section>
+        ) : null,
+      )}
     </div>
   );
 }

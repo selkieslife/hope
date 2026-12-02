@@ -26,7 +26,9 @@ export async function generateMetadata({
   if (!country) return {};
   return {
     title: `${country.name} at Selkie's | The Walk, Thane`,
-    description: country.hook,
+    // The hook alone can match a dish page's description word for word.
+    description: `${country.hook} What we bake from ${country.name} at Selkie's, The Walk, Thane West.`,
+    alternates: { canonical: `/world/${country.slug}/` },
     openGraph: {
       title: `${country.name} at Selkie's`,
       description: country.hook,
