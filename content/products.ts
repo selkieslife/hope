@@ -669,7 +669,6 @@ export const products: Product[] = [
     image: '',
     imageAlt: 'A cup of golden tea topped with slivered almonds',
     giftBoxEligible: false,
-    originCountry: 'india',
   },
   {
     posId: 'PP-0067',
