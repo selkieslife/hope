@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -24,17 +25,13 @@ export async function generateMetadata({
   const { country: slug } = await params;
   const country = countryBySlug(slug);
   if (!country) return {};
-  return {
+  return pageMeta({
     title: `${country.name} at Selkie's | The Walk, Thane`,
     // The hook alone can match a dish page's description word for word.
     description: `${country.hook} What we bake from ${country.name} at Selkie's, The Walk, Thane West.`,
-    alternates: { canonical: `/world/${country.slug}/` },
-    openGraph: {
-      title: `${country.name} at Selkie's`,
-      description: country.hook,
-      type: 'article',
-    },
-  };
+    path: `/world/${country.slug}/`,
+    type: 'article',
+  });
 }
 
 /**

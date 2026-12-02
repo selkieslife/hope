@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import { allProducts, countriesOnMenu, productsForCountry, toRow } from '@/lib/content';
 import { MenuViews, type CountryGroup, type CravingGroup } from '@/components/MenuViews';
 import type { CravingKind, Product } from '@/lib/types';
 import { site } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "World Menu — Desserts, Bakes & Coffee | Selkie's, Hiranandani Estate",
   description:
     'Desserts, artisan breads, savouries and coffee from around the world at Selkie’s, The Walk, Hiranandani Estate, Thane West. Browse by country or by craving.',
-  // ?view=craving is the same page in a different view; one canonical.
-  alternates: { canonical: '/menu/' },
-};
+  path: '/menu/',
+});
 
 /**
  * Menu sections for drinks that are not coffee. Category is POS-owned and

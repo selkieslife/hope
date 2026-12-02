@@ -1,21 +1,16 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import { allProducts } from '@/lib/content';
 import { EnquiryCta } from '@/components/Enquiry';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Wedding & Event Desserts in Thane | Selkie's Bakery",
   description:
     'Bulk desserts and breads for weddings, receptions and events, baked in Hiranandani Estate, Thane. Supply only: we bake, pack and deliver, your team serves.',
-  alternates: { canonical: '/gifting/events/' },
-  openGraph: {
-    title: "Wedding and event desserts from Selkie's",
-    description:
-      'Bulk desserts and breads, packed and delivered for your team to serve.',
-    type: 'website',
-  },
-};
+  path: '/gifting/events/',
+});
 
 /**
  * Event supply.

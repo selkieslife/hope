@@ -1,4 +1,7 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -29,16 +32,18 @@ export async function generateMetadata({
   // visit line, so the owned page can compete for "<dish> Thane" searches.
   const title = `${product.name} in Thane West | Selkie's at The Walk`;
 
-  return {
+  return pageMeta({
     title,
     description: story?.hook ?? product.blurb,
-    alternates: { canonical: `/menu/${product.slug}/` },
-    openGraph: {
-      title: `${product.name} | Selkie's`,
-      description: story?.hook ?? product.blurb,
-      type: 'article',
-    },
-  };
+    path: `/menu/${product.slug}/`,
+    type: 'article',
+    // A dish shared on WhatsApp shows the dish, where we have its photo.
+    // JPEG share cards live in /public/img/og/<slug>.jpg (WhatsApp previews
+    // don't reliably show WebP). No card yet: the default image is used.
+    image: existsSync(join(process.cwd(), 'public/img/og', `${product.slug}.jpg`))
+      ? { url: `/img/og/${product.slug}.jpg`, width: 1200, height: 630, alt: product.imageAlt }
+      : undefined,
+  });
 }
 
 /**

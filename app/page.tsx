@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import {
   countriesOnMenu,
@@ -9,13 +10,15 @@ import {
 } from '@/lib/content';
 import { site } from '@/lib/site';
 import { PostcardDeck, type Postcard } from '@/components/PostcardDeck';
+import { VisitBlock } from '@/components/VisitBlock';
 import { CountryExplorer, type CountryEntry } from '@/components/CountryExplorer';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  title: site.titleSuffix,
   description:
     'Explore Japanese cream puffs, tiramisu, artisan breads and coffee at Selkie’s, on the first floor of The Walk in Hiranandani Estate, Thane West.',
-  alternates: { canonical: '/' },
-};
+  path: '/',
+});
 
 /**
  * Home. The deck is the first thing seen: one postcard per signature item that
@@ -112,29 +115,11 @@ export default function Home() {
       </section>
 
       <section className="section ground-blue">
-        <div className="wrap home-visit">
-          <img
-            className="home-visit__photo"
-            src="/img/places/inside.webp"
-            alt="Inside Selkie's"
-          />
-          <div>
-            <p className="eyebrow">Visit</p>
-            <h2>Come and taste it</h2>
-            <p>
-              {site.address.line1}, {site.address.line2}.{' '}
-              {site.address.locality}. Look for us on the{' '}
-              {site.address.floorCue}.
-            </p>
-            <div className="actions">
-              <Link className="btn btn--primary" href="/visit">
-                The walk up
-              </Link>
-              <a className="btn" href={`https://wa.me/${site.whatsapp}`}>
-                WhatsApp us
-              </a>
-            </div>
-          </div>
+        <div className="wrap">
+          <VisitBlock heading="Come and taste it" />
+          <p className="meta" style={{ marginTop: '1rem' }}>
+            First time? <Link href="/visit">See the walk up, step by step →</Link>
+          </p>
         </div>
       </section>
 

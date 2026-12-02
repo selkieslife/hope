@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/subscribe", "destination": "/", "permanent": true },
+    { "source": "/subscribe/", "destination": "/", "permanent": true },
+    { "source": "/product", "destination": "/menu/", "permanent": true },
+    { "source": "/product/", "destination": "/menu/", "permanent": true }
+  ]
+}

@@ -3,17 +3,23 @@ import './globals.css';
 import { BusinessSchema, Footer, Masthead, StickyBar } from '@/components/Chrome';
 import { modeBootstrapScript } from '@/lib/mode';
 import { site } from '@/lib/site';
+import { defaultOgImage } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  // Resolves every page's relative canonical into an absolute www URL.
+  // Resolves every page's relative canonical and image URL against www.
   metadataBase: new URL(site.url),
   title: site.titleSuffix,
   description: site.oneLiner,
+  // Fallback only (404, QR hops); every real page sets its own via pageMeta.
   openGraph: {
     title: site.titleSuffix,
     description: site.oneLiner,
+    siteName: 'Selkie’s Café & Bakery',
+    locale: 'en_IN',
     type: 'website',
+    images: [defaultOgImage],
   },
+  twitter: { card: 'summary_large_image', images: [defaultOgImage.url] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

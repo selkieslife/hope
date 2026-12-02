@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import { EnquiryCta } from '@/components/Enquiry';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Custom Birthday Cakes in Thane West | Selkie's",
   description:
     'Plan a themed, tiered or volcano birthday cake with Selkie’s in Hiranandani Estate. Share your date, guest count and design idea for a personal quote.',
-  alternates: { canonical: '/cakes/' },
-};
+  path: '/cakes/',
+});
 
 /** Prefilled so the first message already answers what we need to quote. */
 const cakeBrief =

@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { VisitBlock } from '@/components/VisitBlock';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Visit Selkie's Café | The Walk, Hiranandani Estate, Thane",
   description:
     "Find Selkie's at Shop 1023, first floor of The Walk, Hiranandani Estate, Thane West. Open Google Maps and follow the route past PopTates.",
-  alternates: { canonical: '/visit/' },
-};
+  path: '/visit/',
+});
 
 /**
  * Visit.
@@ -51,10 +53,6 @@ export default function VisitPage() {
           end of the first floor at The Walk — the floor looks like it stops at
           PopTates and Doolally, and that is the bit that catches everyone out.
         </p>
-        <p className="meta">
-          Open 8:30am every day &middot; until midnight Mon&ndash;Thu &middot;
-          until 1am Fri&ndash;Sun
-        </p>
         <div className="actions">
           <a className="btn btn--primary" href={site.maps}>
             Get directions
@@ -84,37 +82,7 @@ export default function VisitPage() {
       </section>
 
       <section className="section wrap">
-        <h2>Practical things</h2>
-        <ul className="facts">
-          <li>
-            <span>Address</span>
-            <span>
-              {site.address.line1}
-              <br />
-              {site.address.line2}
-              <br />
-              {site.address.locality}
-            </span>
-          </li>
-          <li>
-            <span>Floor</span>
-            <span>{site.address.floorCue}</span>
-          </li>
-          <li>
-            <span>Opens</span>
-            <span>8:30am, every day</span>
-          </li>
-          <li>
-            <span>Closes</span>
-            <span>Midnight Mon&ndash;Thu &middot; 1am Fri&ndash;Sun</span>
-          </li>
-          <li>
-            <span>Phone</span>
-            <span>
-              <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
-            </span>
-          </li>
-        </ul>
+        <VisitBlock heading="Hours, map and contact" />
       </section>
 
       <section className="section ground-pink">

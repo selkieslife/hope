@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import { allProducts } from '@/lib/content';
 import { EnquiryCta } from '@/components/Enquiry';
 import { GiftingTabs } from '@/components/GiftingTabs';
@@ -12,18 +13,12 @@ import { Plate } from '@/components/Bits';
  * the first thing the decision-maker ever sees of Selkie's, which is why this
  * is a page with its own title and description rather than a section anchor.
  */
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Corporate Gift Hampers in Thane | Selkie's Bakery",
   description:
     'Planning festive gifts for employees or clients in Thane or Mumbai? Share your box count, delivery locations and date with Selkie’s for a tailored quote.',
-  alternates: { canonical: '/gifting/corporate/' },
-  openGraph: {
-    title: "Corporate gifting from Selkie's",
-    description:
-      'Curated dessert and bake boxes for clients and teams, quoted to your count and date.',
-    type: 'website',
-  },
-};
+  path: '/gifting/corporate/',
+});
 
 export default function CorporateGiftingPage() {
   const inBoxes = allProducts().filter((p) => p.giftBoxEligible);

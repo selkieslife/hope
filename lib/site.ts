@@ -43,6 +43,21 @@ export const site = {
   maps: "https://www.google.com/maps/place/Selkie's/@19.2554781,72.9847169,17z/data=!3m1!4b1!4m6!3m5!1s0x3be7bb3b608443f7:0x717b5b25b15bd1a4!8m2!3d19.2554781!4d72.9847169!16s%2Fg%2F11xygj6r6q",
   geo: { latitude: 19.2554781, longitude: 72.9847169 },
 
+  /**
+   * Opening hours, exactly as the Google Business Profile lists them
+   * (2 Dec 2026). One source for the Visit block and the JSON-LD: change
+   * them here and in GBP in the same sitting. `closes` past midnight is
+   * written as the next-day clock time, schema.org's convention.
+   */
+  hours: [
+    { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '08:30', closes: '23:59', label: '8:30am – midnight' },
+    { days: ['Friday', 'Saturday', 'Sunday'], opens: '08:30', closes: '01:00', label: '8:30am – 1am' },
+  ],
+
+  /** Keyless Google Maps embed, centred on the GBP pin. */
+  mapEmbed:
+    "https://www.google.com/maps?q=Selkie's,+The+Walk,+Hiranandani+Estate,+Thane+West&ll=19.2554781,72.9847169&z=17&output=embed",
+
   /** Aggregators live in Visit and the footer only -- never in the nav. */
   swiggy: 'https://www.swiggy.com/direct/brand/636074?source=swiggy-direct&subSource=google',
   zomato: 'https://link.zomato.com/xqzv/rshare?id=15522515030563f98',

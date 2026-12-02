@@ -133,20 +133,12 @@ export function BusinessSchema() {
     // Matches the Google Business Profile listing as of 2 Dec 2026. Closing
     // time is earlier than opening on Fri-Sun, which is schema.org's own
     // convention for a close past midnight.
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-        opens: '08:30',
-        closes: '23:59',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Friday', 'Saturday', 'Sunday'],
-        opens: '08:30',
-        closes: '01:00',
-      },
-    ],
+    openingHoursSpecification: site.hours.map((h) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [...h.days],
+      opens: h.opens,
+      closes: h.closes,
+    })),
   };
 
   return (
