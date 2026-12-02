@@ -1022,130 +1022,88 @@ html:not([data-mode='cafe']) .only-cafe {
   color: var(--cream);
 }
 
-/* Shown at every width, not just mobile: the scrolling pill row above has no
-   visible scrollbar, so this "jump to a country" control is what guarantees
-   every size can see -- and reach -- the complete list, not just whatever
-   fits in the row at a glance. Styled as an understated text-and-rule
-   control, not a boxed form input -- a <select> under the hood (so it still
-   works with a keyboard, a screen reader and a thumb), dressed to read as a
-   small editorial detail instead of a default browser widget. */
-.places-select {
-  display: inline-flex;
+/* Explicit paging, flanking the scrolling row -- a clearer, single affordance
+   than a hidden scrollbar plus a separate jump-to control. Round so they read
+   as navigation, not as another choice alongside the pills. */
+.places-row {
+  display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin: var(--space-3) 0 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  gap: var(--space-2);
 }
-.places-select select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  padding: 0.3rem 1.5rem 0.3rem 0.05rem;
-  border: 0;
-  border-bottom: 1px solid var(--rule-strong);
-  border-radius: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2316314c' stroke-width='1.3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    no-repeat right 0.1rem center / 0.6rem;
-  font: inherit;
-  font-size: 0.95rem;
-  letter-spacing: normal;
-  text-transform: none;
+
+.places-nav {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
   color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
   cursor: pointer;
 }
-.places-select select:hover {
-  border-bottom-color: var(--ink);
-}
-.places-select select:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+
+.places-nav:hover {
+  background: var(--white);
 }
 
-@media (max-width: 40rem) {
-  .places-select {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    margin: var(--space-3) 0 0;
-  }
-  .places-select select {
-    display: block;
-    width: 100%;
-    margin-top: var(--space-2);
-    padding: 0.55rem 1.6rem 0.55rem 0.05rem;
-  }
+.places-nav:active {
+  transform: scale(0.94);
 }
 
-/* The one-stamp gesture: a round ink mark for the country just picked, in
-   the same stamp language as the postcard deck's place badge. Keyed to the
-   selection in the component, so it remounts and re-plays on every change. */
-.stamp-wrap {
-  display: flex;
-  justify-content: center;
-  margin: var(--space-5) 0 0;
+.places-scroll {
+  flex: 1;
+  min-width: 0;
 }
 
-.country-stamp {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3em;
-  width: 6rem;
-  height: 6rem;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
+/* The one-stamp gesture, right in the row: the picked country's own pill
+   takes on a rotated ink-ring, in the same stamp language as the postcard
+   deck's place badge -- not a separate badge of its own. Replaying the
+   animation relies on the attribute selector only starting to match once
+   aria-pressed flips to true, which every major browser treats as a fresh
+   application of the animation. */
+.places button[aria-pressed='true'] {
+  background: transparent;
   color: var(--ink);
-  background: rgba(255, 253, 245, 0.7);
-  transform: rotate(-6deg);
-  text-align: center;
-  padding: 0.6rem;
-  animation: stampDown 420ms cubic-bezier(0.22, 1.1, 0.3, 1);
+  border: 2px solid var(--ink);
+  font-weight: 700;
+  transform: rotate(-3deg);
+  animation: pillStamp 320ms cubic-bezier(0.22, 1.1, 0.3, 1);
 }
 
-.country-stamp::before {
+.places button[aria-pressed='true']::after {
   content: '';
   position: absolute;
-  inset: 5px;
-  border-radius: 50%;
+  inset: 3px;
   border: 1px dashed var(--ink);
+  border-radius: inherit;
   opacity: 0.5;
+  pointer-events: none;
 }
 
-.country-stamp__pin {
-  opacity: 0.8;
+.places-pin {
+  margin-right: 0.3em;
+  vertical-align: -0.1em;
 }
 
-.country-stamp__name {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 1.15;
-  max-width: 4.8rem;
-}
-
-@keyframes stampDown {
+@keyframes pillStamp {
   0% {
-    transform: rotate(-18deg) scale(1.9);
-    opacity: 0;
+    transform: rotate(-16deg) scale(1.35);
+    opacity: 0.5;
   }
-  55% {
-    transform: rotate(-3deg) scale(0.94);
+  60% {
+    transform: rotate(2deg) scale(0.94);
     opacity: 1;
   }
   100% {
-    transform: rotate(-6deg) scale(1);
+    transform: rotate(-3deg) scale(1);
     opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .country-stamp {
+  .places button[aria-pressed='true'] {
     animation: none;
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 
 export interface CountryCard {
@@ -18,14 +18,16 @@ export interface CountryEntry {
 }
 
 /**
- * "Where to next?": a row of country names plus a native select (so this
- * works with a keyboard, a screen reader and a thumb equally well), and below
- * it up to three postcards for whichever country is selected.
+ * "Where to next?": a scrollable row of country names, flanked by a pair of
+ * round prev/next buttons that page the row -- the explicit, discoverable
+ * affordance for "there are more of these" that a hidden scrollbar alone
+ * doesn't give. Below it, up to three postcards for whichever country is
+ * selected.
  *
- * Picking a country stamps it -- one mark for the one you chose, not a row of
- * stamps for all of them (that would be noise, not a gesture). The stamp
- * re-plays on every change via `key={active}`, which remounts it and restarts
- * the CSS animation.
+ * Picking a country stamps it -- right there in the row, on the pill itself:
+ * a rotated ink ring and a small pin mark, not a separate badge off to the
+ * side. Only the one you chose gets it, never a row of stamps for all of
+ * them (that would be noise, not a gesture).
  *
  * Each postcard is a small flip, not a navigation: front is place, category
  * and name; back is the story's hook and taste. Facts only -- no price, no
@@ -35,43 +37,52 @@ export interface CountryEntry {
 export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
   const [active, setActive] = useState(countries[0]?.slug ?? '');
   const country = countries.find((c) => c.slug === active) ?? countries[0];
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const page = (dir: number) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
 
   return (
     <div className="atlas">
-      <div className="places-scroll">
-        <div className="places" role="group" aria-label="Choose a country">
-          {countries.map((c) => (
-            <button
-              key={c.slug}
-              type="button"
-              aria-pressed={c.slug === active}
-              onClick={() => setActive(c.slug)}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
-      </div>
-      <label className="places-select">
-        Jump to a country ({countries.length} total)
-        <select
-          aria-label="All countries"
-          value={active}
-          onChange={(e) => setActive(e.target.value)}
+      <div className="places-row">
+        <button
+          type="button"
+          className="places-nav"
+          onClick={() => page(-1)}
+          aria-label="Scroll countries left"
         >
-          {countries.map((c) => (
-            <option key={c.slug} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          &lsaquo;
+        </button>
+        <div className="places-scroll">
+          <div className="places" ref={scrollerRef} role="group" aria-label="Choose a country">
+            {countries.map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                aria-pressed={c.slug === active}
+                onClick={() => setActive(c.slug)}
+              >
+                {c.slug === active ? <PinMark className="places-pin" /> : null}
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <button
+          type="button"
+          className="places-nav"
+          onClick={() => page(1)}
+          aria-label="Scroll countries right"
+        >
+          &rsaquo;
+        </button>
+      </div>
 
       {country ? (
         <div aria-live="polite">
-          <div className="stamp-wrap">
-            <CountryStamp key={country.slug} name={country.name} />
-          </div>
           <div className="postgrid">
             {country.cards.map((card, idx) => (
               <PostcardTile key={card.slug} card={card} place={country.name} tint={idx % 3} />
@@ -85,20 +96,6 @@ export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
         </div>
       ) : null}
     </div>
-  );
-}
-
-/**
- * The one-mark gesture: a round ink stamp for the country just picked. Purely
- * decorative -- the aria-live region on the panel it sits in already
- * announces the change, so this carries no text to a screen reader.
- */
-function CountryStamp({ name }: { name: string }) {
-  return (
-    <span className="country-stamp" aria-hidden="true">
-      <PinMark className="country-stamp__pin" />
-      <span className="country-stamp__name">{name}</span>
-    </span>
   );
 }
 
