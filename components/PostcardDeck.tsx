@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 export interface Postcard {
@@ -19,62 +19,140 @@ export interface Postcard {
 /**
  * The home page hero: a short deck of postcards, one per signature item.
  *
- * Front is the photograph and the name. Back is the outside-mode layer only
- * (hook, taste, how to eat it). "From our kitchen" and the pairings stay held
- * back for guests who scan a QR in the cafe (DEC W-14), so this component
- * never receives them. It imports no content loader for the same reason
- * Bits.tsx does: the loader reads Markdown off disk.
+ * Front is the photograph, the name and a place stamp. Back is the outside-
+ * mode layer only (hook, taste, how to eat it) -- "from our kitchen" and the
+ * pairings stay held back for a guest who scans a QR in the cafe (DEC W-14),
+ * so this component never receives them. It imports no content loader, same
+ * reason as Bits.tsx: the loader reads Markdown off disk.
+ *
+ * The card is a real 3D flip (perspective + rotateY), not a content swap, so
+ * it reads as one object turning over rather than a new screen appearing.
+ * Arrow keys move the deck once it has focus; a horizontal swipe does the
+ * same on touch. Reduced motion drops the turn and the settle animation to a
+ * plain cut.
  */
 export function PostcardDeck({ cards }: { cards: Postcard[] }) {
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const dir = useRef(0);
+  const first = useRef(true);
+
   const card = cards[i];
+  const n = cards.length;
+
   const go = (step: number) => {
-    setI((i + step + cards.length) % cards.length);
+    dir.current = step;
+    setI((v) => (v + step + n) % n);
     setFlipped(false);
   };
 
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const el = cardRef.current;
+    const d = dir.current;
+    if (!el || !d) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate(
+      [
+        { transform: `translateX(${d * 22}%) rotate(${d * 14}deg)`, opacity: 0.35 },
+        { transform: 'rotate(4deg)', opacity: 1 },
+      ],
+      { duration: 450, easing: 'ease-out' },
+    );
+  }, [i]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      go(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      go(1);
+    }
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (!touch.current) return;
+    const dx = touch.current.x - e.changedTouches[0].clientX;
+    const dy = touch.current.y - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(Math.sign(dx));
+    touch.current = null;
+  };
+
   return (
-    <div className="deck" aria-roledescription="carousel" aria-label="Postcards from the menu">
-      <div className="deck__stage">
+    <div className="deck" onKeyDown={onKeyDown}>
+      <div
+        className="deck__stage"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         <span className="deck__sheet deck__sheet--a" aria-hidden="true" />
         <span className="deck__sheet deck__sheet--b" aria-hidden="true" />
-        <div className="postcard" key={card.slug}>
-          {flipped ? (
-            <div className="postcard__back">
-              <p className="eyebrow">{card.from ? `From ${card.from}` : 'Postcard'}</p>
-              <h2 className="postcard__title">{card.name}</h2>
-              <p>{card.hook}</p>
-              <p className="meta">{card.taste}</p>
-              {card.howToEat ? <p className="meta">{card.howToEat}</p> : null}
-              <div className="postcard__links">
-                <Link href={`/menu/${card.slug}`}>See it on the menu</Link>
-                {card.fromSlug ? (
-                  <Link href={`/world/${card.fromSlug}`}>All of {card.from}</Link>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                className="postcard__flip"
-                onClick={() => setFlipped(false)}
-              >
-                Turn it over
-              </button>
+        <div
+          ref={cardRef}
+          className={`postcard${flipped ? ' postcard--flipped' : ''}`}
+        >
+          <button
+            type="button"
+            className="postcard__front"
+            onClick={() => setFlipped(true)}
+            aria-label={`Read the story of ${card.name}`}
+            aria-hidden={flipped}
+            tabIndex={flipped ? -1 : 0}
+            style={flipped ? { pointerEvents: 'none' } : undefined}
+          >
+            <img src={card.image} alt={card.imageAlt} />
+            {card.from ? (
+              <span className="postcard__stamp" aria-hidden="true">
+                <span>{card.from}</span>
+                <b>
+                  {String(i + 1).padStart(2, '0')}/{String(n).padStart(2, '0')}
+                </b>
+              </span>
+            ) : null}
+            <span className="postcard__caption">
+              <span className="postcard__name">{card.name}</span>
+              <span className="postcard__cue">Turn over ↶</span>
+            </span>
+          </button>
+
+          <div
+            className="postcard__back"
+            aria-hidden={!flipped}
+            style={!flipped ? { pointerEvents: 'none' } : undefined}
+          >
+            <p className="eyebrow">{card.from ? `From ${card.from}` : 'Postcard'}</p>
+            <h2 className="postcard__title">{card.name}</h2>
+            <p>{card.hook}</p>
+            <p className="meta">{card.taste}</p>
+            {card.howToEat ? <p className="meta">{card.howToEat}</p> : null}
+            <div className="postcard__links">
+              <Link href={`/menu/${card.slug}`} tabIndex={flipped ? 0 : -1}>
+                See it on the menu
+              </Link>
+              {card.fromSlug ? (
+                <Link href={`/world/${card.fromSlug}`} tabIndex={flipped ? 0 : -1}>
+                  All of {card.from}
+                </Link>
+              ) : null}
             </div>
-          ) : (
             <button
               type="button"
-              className="postcard__front"
-              onClick={() => setFlipped(true)}
-              aria-label={`Read the story of ${card.name}`}
+              className="postcard__flip"
+              onClick={() => setFlipped(false)}
+              tabIndex={flipped ? 0 : -1}
             >
-              <img src={card.image} alt={card.imageAlt} />
-              <span className="postcard__caption">
-                <span className="postcard__name">{card.name}</span>
-                <span className="postcard__cue">Read the story</span>
-              </span>
+              ↶ See front
             </button>
-          )}
+          </div>
         </div>
       </div>
       <div className="deck__controls">
@@ -82,7 +160,7 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
           &lsaquo;
         </button>
         <span className="meta" aria-live="polite">
-          Postcard {i + 1} of {cards.length}
+          {String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
         </span>
         <button type="button" className="circle" onClick={() => go(1)} aria-label="Next postcard">
           &rsaquo;

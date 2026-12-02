@@ -3,10 +3,12 @@ import {
   countriesOnMenu,
   primaryCountryForProduct,
   productBySlug,
+  productsForCountry,
   storyFor,
 } from '@/lib/content';
 import { site } from '@/lib/site';
 import { PostcardDeck, type Postcard } from '@/components/PostcardDeck';
+import { CountryExplorer, type CountryEntry } from '@/components/CountryExplorer';
 
 /**
  * Home. The deck is the first thing seen: one postcard per signature item that
@@ -41,9 +43,36 @@ function buildDeck(): Postcard[] {
   return cards;
 }
 
+/** Up to three products per country, origin before inspired-by, signature first. */
+function buildExplorer(): CountryEntry[] {
+  return countriesOnMenu().map((country) => {
+    const links = productsForCountry(country.slug)
+      .slice()
+      .sort((a, b) => {
+        if (a.role !== b.role) return a.role === 'origin' ? -1 : 1;
+        return Number(b.product.signature) - Number(a.product.signature);
+      })
+      .slice(0, 3);
+    return {
+      slug: country.slug,
+      name: country.name,
+      cards: links.map(({ product }) => {
+        const story = storyFor(product.slug);
+        return {
+          slug: product.slug,
+          name: product.name,
+          category: product.category,
+          hook: story?.hook ?? product.blurb,
+          taste: story?.taste,
+        };
+      }),
+    };
+  });
+}
+
 export default function Home() {
   const cards = buildDeck();
-  const countries = countriesOnMenu();
+  const explorerCountries = buildExplorer();
 
   return (
     <>
@@ -68,22 +97,13 @@ export default function Home() {
 
       <section className="section wrap">
         <p className="eyebrow">The World</p>
-        <h2>Pick a country</h2>
+        <h2>Explore a country</h2>
         <p className="lede">
           Each one has its own table, its own story and what we bake from it.
         </p>
-        <ul className="pills">
-          {countries.map((country) => (
-            <li key={country.slug}>
-              <Link className="btn" href={`/world/${country.slug}`}>
-                {country.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="meta">
-          <Link href="/menu">Or browse everything on the World Menu</Link>
-        </p>
+        {explorerCountries.length ? (
+          <CountryExplorer countries={explorerCountries} />
+        ) : null}
       </section>
 
       <section className="section ground-blue">
