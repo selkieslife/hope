@@ -18,9 +18,14 @@ export interface CountryEntry {
 }
 
 /**
- * "Explore a country": a row of country names plus a native select (so this
+ * "Where to next?": a row of country names plus a native select (so this
  * works with a keyboard, a screen reader and a thumb equally well), and below
  * it up to three postcards for whichever country is selected.
+ *
+ * Picking a country stamps it -- one mark for the one you chose, not a row of
+ * stamps for all of them (that would be noise, not a gesture). The stamp
+ * re-plays on every change via `key={active}`, which remounts it and restarts
+ * the CSS animation.
  *
  * Each postcard is a small flip, not a navigation: front is place, category
  * and name; back is the story's hook and taste. Facts only -- no price, no
@@ -64,6 +69,9 @@ export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
 
       {country ? (
         <div aria-live="polite">
+          <div className="stamp-wrap">
+            <CountryStamp key={country.slug} name={country.name} />
+          </div>
           <div className="postgrid">
             {country.cards.map((card, idx) => (
               <PostcardTile key={card.slug} card={card} place={country.name} tint={idx % 3} />
@@ -77,6 +85,38 @@ export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The one-mark gesture: a round ink stamp for the country just picked. Purely
+ * decorative -- the aria-live region on the panel it sits in already
+ * announces the change, so this carries no text to a screen reader.
+ */
+function CountryStamp({ name }: { name: string }) {
+  return (
+    <span className="country-stamp" aria-hidden="true">
+      <PinMark className="country-stamp__pin" />
+      <span className="country-stamp__name">{name}</span>
+    </span>
+  );
+}
+
+function PinMark({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      width="13"
+      height="13"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"
+        fill="currentColor"
+      />
+    </svg>
   );
 }
 

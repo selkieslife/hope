@@ -94,9 +94,10 @@ export default function Home() {
 
       <section className="section wrap">
         <p className="eyebrow">The World</p>
-        <h2>Explore a country</h2>
+        <h2>Where to next?</h2>
         <p className="lede">
-          Each one has its own table, its own story and what we bake from it.
+          Pick a country and we&rsquo;ll stamp it: its own table, its own
+          story, and what we bake from it.
         </p>
         {explorerCountries.length ? (
           <CountryExplorer countries={explorerCountries} />

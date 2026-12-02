@@ -156,13 +156,40 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
         </div>
       </div>
       <div className="deck__controls">
-        <button type="button" className="circle" onClick={() => go(-1)} aria-label="Previous postcard">
+        <button
+          type="button"
+          className="deck__chevron"
+          onClick={() => go(-1)}
+          aria-label="Previous postcard"
+        >
           &lsaquo;
         </button>
-        <span className="meta" aria-live="polite">
-          {String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+        <div className="deck__dots" role="group" aria-label="Choose a postcard">
+          {cards.map((c, idx) => (
+            <button
+              key={c.slug}
+              type="button"
+              className="deck__dot"
+              aria-label={`Postcard ${idx + 1} of ${n}: ${c.name}`}
+              aria-current={idx === i ? 'true' : undefined}
+              onClick={() => {
+                if (idx === i) return;
+                dir.current = idx > i ? 1 : -1;
+                setI(idx);
+                setFlipped(false);
+              }}
+            />
+          ))}
+        </div>
+        <span className="sr-only" aria-live="polite">
+          Postcard {i + 1} of {n}: {card.name}
         </span>
-        <button type="button" className="circle" onClick={() => go(1)} aria-label="Next postcard">
+        <button
+          type="button"
+          className="deck__chevron"
+          onClick={() => go(1)}
+          aria-label="Next postcard"
+        >
           &rsaquo;
         </button>
       </div>
