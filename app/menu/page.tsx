@@ -22,7 +22,7 @@ export default function MenuPage() {
     slug: country.slug,
     name: country.name,
     hook: country.hook,
-    items: productsForCountry(country.slug).map((l) => toRow(l.product)),
+    items: productsForCountry(country.slug).map((product) => toRow(product)),
   }));
 
   const labels: Record<CravingKind, string> = {

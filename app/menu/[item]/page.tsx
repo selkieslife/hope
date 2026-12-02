@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   allProducts,
-  countriesForProduct,
   isApproved,
   pairingsFor,
   primaryCountryForProduct,
@@ -69,7 +68,6 @@ export default async function ItemPage({
   if (!product) notFound();
 
   const story = storyFor(item);
-  const links = countriesForProduct(item);
   const primary = primaryCountryForProduct(item);
   const pairs = pairingsFor(item);
 
@@ -84,19 +82,7 @@ export default async function ItemPage({
           <Plate image={product.image} alt={product.imageAlt} wide />
         </div>
 
-        {links.length > 0 ? (
-          <p className="eyebrow">
-            {links
-              .map((l) =>
-                l.role === 'origin'
-                  ? l.country.name
-                  : `Inspired by ${l.country.name}`,
-              )
-              .join(' · ')}
-          </p>
-        ) : (
-          <p className="eyebrow">Ours</p>
-        )}
+        <p className="eyebrow">{primary ? primary.name : 'Ours'}</p>
 
         <h1>{product.name}</h1>
 

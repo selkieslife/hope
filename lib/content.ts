@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import productData from '@/content/products';
-import { pairings, productCountries, qrCodes, tables } from '@/content/links';
+import { pairings, qrCodes, tables } from '@/content/links';
 import { asList, asString, parseFrontmatter, splitSections } from './frontmatter';
 import type {
   Country,
@@ -167,7 +167,11 @@ export function countryBySlug(slug: Slug): Country | undefined {
 
 /** Countries that actually have products on the live menu. */
 export function countriesOnMenu(): Country[] {
-  const slugs = new Set(productCountries.map((link) => link.country));
+  const slugs = new Set(
+    allProducts()
+      .map((p) => p.originCountry)
+      .filter((c): c is Slug => Boolean(c)),
+  );
   return allCountries().filter((c) => slugs.has(c.slug));
 }
 
@@ -175,32 +179,14 @@ export function countriesOnMenu(): Country[] {
 /* Links                                                               */
 /* ------------------------------------------------------------------ */
 
-export function countriesForProduct(
-  slug: Slug,
-): { country: Country; role: 'origin' | 'inspired-by' }[] {
-  return productCountries
-    .filter((link) => link.product === slug)
-    .map((link) => ({ country: countryBySlug(link.country), role: link.role }))
-    .filter((x): x is { country: Country; role: 'origin' | 'inspired-by' } =>
-      Boolean(x.country),
-    );
-}
-
-/** The country a guest would say an item is from. Origin wins over inspired-by. */
+/** The country a guest would say an item is from, if any. */
 export function primaryCountryForProduct(slug: Slug): Country | undefined {
-  const links = countriesForProduct(slug);
-  return (links.find((l) => l.role === 'origin') ?? links[0])?.country;
+  const product = productBySlug(slug);
+  return product?.originCountry ? countryBySlug(product.originCountry) : undefined;
 }
 
-export function productsForCountry(
-  slug: Slug,
-): { product: Product; role: 'origin' | 'inspired-by' }[] {
-  return productCountries
-    .filter((link) => link.country === slug)
-    .map((link) => ({ product: productBySlug(link.product), role: link.role }))
-    .filter((x): x is { product: Product; role: 'origin' | 'inspired-by' } =>
-      Boolean(x.product),
-    );
+export function productsForCountry(slug: Slug): Product[] {
+  return allProducts().filter((p) => p.originCountry === slug);
 }
 
 export function pairingsFor(slug: Slug): { product: Product; reason: string }[] {
@@ -255,5 +241,5 @@ export function allQrCodes(): QrCode[] {
   return qrCodes;
 }
 
-export { pairings, productCountries, tables, qrCodes };
+export { pairings, tables, qrCodes };
 export type { Pairing };

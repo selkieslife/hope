@@ -66,28 +66,19 @@ export interface Product {
   imageAlt: string;
   /** Can go into a corporate gift box. */
   giftBoxEligible: boolean;
+  /**
+   * The country a guest would say this is from, if any. Matches Supabase's
+   * `origin_country` one-for-one: one product, one origin country, no
+   * origin/inspired-by split (owner's call, 2 Dec 2026 -- "Pesto Sando ->
+   * Italy, Coleslaw Sando -> Netherlands"). Undefined means the item is
+   * "ours" and carries no passport.
+   */
+  originCountry?: Slug;
 }
 
 /* ------------------------------------------------------------------ */
 /* Countries                                                           */
 /* ------------------------------------------------------------------ */
-
-/**
- * A product's relationship to a country.
- *
- * 'origin'      -- the dish is from there (Rigo Jancsi / Hungary)
- * 'inspired-by' -- Selkie's own creation drawing on it (a house coffee)
- *
- * A product may have zero, one or several links. Nothing is forced to carry a
- * single passport, which is why item URLs are never nested under a country.
- */
-export type CountryRole = 'origin' | 'inspired-by';
-
-export interface ProductCountry {
-  product: Slug;
-  country: Slug;
-  role: CountryRole;
-}
 
 /** A short cultural idea, tied to a country and (optionally) to products. */
 export interface CultureNote {

@@ -1,39 +1,11 @@
-import type { Pairing, ProductCountry, QrCode, Table } from '@/lib/types';
+import type { Pairing, QrCode, Table } from '@/lib/types';
 
 /**
- * Product -> country links.
- *
- * A product may have none, one or several. 'origin' means the dish is from
- * there; 'inspired-by' means it is Selkie's own, drawing on that tradition.
- * Nothing is forced to carry a single passport -- which is why item URLs are
- * /menu/[item] and never /world/[country]/[item].
+ * Product -> country links now live directly on the product, as
+ * `Product.originCountry` in content/products.ts -- see lib/types.ts for why
+ * (the owner's one-origin-per-product decision, 2 Dec 2026). This file no
+ * longer carries a separate link table.
  */
-export const productCountries: ProductCountry[] = [
-  { product: 'japanese-cream-puff', country: 'japan', role: 'origin' },
-  { product: 'japanese-cream-puff', country: 'france', role: 'inspired-by' },
-  { product: 'tangzhong-milk-bread', country: 'japan', role: 'origin' },
-  { product: 'seven-seeds-milk-bread', country: 'japan', role: 'inspired-by' },
-  { product: 'golden-caterpillar-bread', country: 'japan', role: 'inspired-by' },
-
-  { product: 'rigo-jancsi', country: 'hungary', role: 'origin' },
-
-  { product: 'fairy-bread-roll', country: 'australia', role: 'origin' },
-
-  { product: 'dubai-chocolate', country: 'uae', role: 'origin' },
-
-  { product: 'tiramisu', country: 'italy', role: 'origin' },
-  { product: 'gelato', country: 'italy', role: 'origin' },
-
-  { product: 'hazelnut-chocolate-braid', country: 'switzerland', role: 'origin' },
-
-  { product: 'dark-chocolate-babka', country: 'poland', role: 'origin' },
-
-  { product: 'long-john-cruller', country: 'united-states', role: 'origin' },
-
-  { product: 'caramel-cafe-bonbon', country: 'spain', role: 'origin' },
-
-  { product: 'pesto-chicken-sando', country: 'italy', role: 'inspired-by' },
-];
 
 /**
  * Pairings. Shown in the cafe as "pair it with", and used to answer
@@ -112,7 +84,7 @@ export const tables: Table[] = [
   { id: '06', country: 'switzerland', details: ['the braid', 'the mountain'] },
   { id: '07', country: 'japan', details: ['the wave', 'the paper lantern'] },
   { id: '08', country: 'uae', details: ['the pistachio'] },
-  { id: '09', country: 'spain', details: ['the two layers'] },
+  { id: '09', country: 'vietnam', details: ['the two layers'] },
   { id: '10', country: 'poland', details: ['the twist'] },
   { id: '11', country: 'australia', details: ['the hundreds and thousands'] },
   { id: '12', country: 'italy', details: ['the moka pot'] },

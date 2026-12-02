@@ -43,20 +43,17 @@ function buildDeck(): Postcard[] {
   return cards;
 }
 
-/** Up to three products per country, origin before inspired-by, signature first. */
+/** Up to three products per country, signature first. */
 function buildExplorer(): CountryEntry[] {
   return countriesOnMenu().map((country) => {
-    const links = productsForCountry(country.slug)
+    const items = productsForCountry(country.slug)
       .slice()
-      .sort((a, b) => {
-        if (a.role !== b.role) return a.role === 'origin' ? -1 : 1;
-        return Number(b.product.signature) - Number(a.product.signature);
-      })
+      .sort((a, b) => Number(b.signature) - Number(a.signature))
       .slice(0, 3);
     return {
       slug: country.slug,
       name: country.name,
-      cards: links.map(({ product }) => {
+      cards: items.map((product) => {
         const story = storyFor(product.slug);
         return {
           slug: product.slug,

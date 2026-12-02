@@ -57,11 +57,7 @@ export default async function CountryPage({
   const country = countryBySlug(slug);
   if (!country) notFound();
 
-  const links = productsForCountry(slug);
-  const origin = links.filter((l) => l.role === 'origin').map((l) => l.product);
-  const inspired = links
-    .filter((l) => l.role === 'inspired-by')
-    .map((l) => l.product);
+  const origin = productsForCountry(slug);
   const hero = productBySlug(country.hookProduct);
 
   return (
@@ -127,18 +123,6 @@ export default async function CountryPage({
                 </li>
               ))}
             </ul>
-          </section>
-        ) : null}
-
-        {inspired.length ? (
-          <section className="section ground-blue">
-            <div className="wrap">
-              <h2>Ours, drawing on {country.name}</h2>
-              <p>
-                Not from there, but it would not exist without it.
-              </p>
-              <MenuRows items={toRows(inspired)} />
-            </div>
           </section>
         ) : null}
 
