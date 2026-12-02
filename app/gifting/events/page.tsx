@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { allProducts } from '@/lib/content';
 import { EnquiryCta } from '@/components/Enquiry';
-import { EnquiryForm } from '@/components/EnquiryForm';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
 
@@ -71,49 +70,25 @@ export default function EventsPage() {
 
       <section className="section wrap">
         <h2>How we work with planners</h2>
-        <ul className="facts">
-          <li>
-            <span>What we do</span>
-            <span>Bake, portion, pack, deliver</span>
-          </li>
-          <li>
-            <span>What we don&rsquo;t do</span>
-            <span>On-site setup, staffing or service</span>
-          </li>
-        </ul>
-        <p className="meta" style={{ marginTop: '1.5rem' }}>
-          Portion sizes, packing, lead time, minimums, tastings and delivery
-          timing depend on the mix, the count and the date, so we set them
-          out in writing in your quote. Peak
-          dates go early, so it is worth asking sooner than feels necessary.
+        <p>
+          We bake, portion, pack and deliver. Event orders are quoted on the
+          mix, the count and the date. Peak dates go early, so it is worth
+          asking sooner than feels necessary.
         </p>
       </section>
 
       <section className="section ground-blue">
         <div className="wrap">
           <h2>Tell us about the event</h2>
-          <EnquiryForm
-            type="events"
-            source="web-gifting-events-form"
-            fields={[
-              { name: 'name', label: 'Your name' },
-              {
-                name: 'company',
-                label: 'Company or planning firm',
-                placeholder: 'Leave blank if you are the host',
-              },
-              { name: 'phone', label: 'Phone or WhatsApp', type: 'tel' },
-              { name: 'email', label: 'Email', type: 'email' },
-              { name: 'occasion', label: 'Type of event' },
-              { name: 'date', label: 'Event date', type: 'date' },
-              { name: 'quantity', label: 'Guest count' },
-              {
-                name: 'message',
-                label: 'What you have in mind',
-                type: 'textarea',
-                placeholder: 'Mix of desserts, dietary requirements, venue and delivery timing…',
-              },
-            ]}
+          <p>
+            Message us the date, the guest count and what you have in mind,
+            and we&rsquo;ll reply with a plan and a quote. Prefer to talk it
+            through? Call us.
+          </p>
+          <EnquiryCta
+            label="Message us on WhatsApp"
+            message="Hi Selkie’s, I’d like to discuss desserts for an event."
+            source="web-gifting-events-foot"
           />
         </div>
       </section>

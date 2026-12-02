@@ -83,7 +83,7 @@ export default function CakesPage() {
       </section>
 
       <section className="section wrap">
-        <h2>Before you ask</h2>
+        <h2>Good to know</h2>
         <ul className="facts">
           <li>
             <span>Eggless</span>

@@ -115,8 +115,7 @@ export interface Country {
 /**
  * The layered reveal.
  *
- * Outside the cafe a visitor sees `hook`, `taste` and (where true)
- * `freshness` only -- enough to want the thing and enough for Google to index,
+ * Outside the cafe a visitor sees `hook` and `taste` only -- enough to want the thing and enough for Google to index,
  * but the reveal itself is held back as a reason to visit (DEC W-14).
  *
  * `fromOurKitchen` and `origin` are the in-cafe layers, reached by scanning a
@@ -136,12 +135,6 @@ export interface Story {
   taste: string;
   /** How to eat it, when that genuinely changes the experience. */
   howToEat?: string;
-  /**
-   * DEC W-15: only where literally true. A freshness window is a second honest
-   * reason to eat in rather than order delivery. Never a blanket claim.
-   */
-  freshness?: string;
-
   /** In-cafe layer: one specific thing about how Selkie's makes or picks it. */
   fromOurKitchen: string;
   /** In-cafe layer: where it comes from. Two or three paragraphs at most. */

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { allProducts } from '@/lib/content';
 import { EnquiryCta } from '@/components/Enquiry';
-import { EnquiryForm } from '@/components/EnquiryForm';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
 
@@ -64,34 +63,20 @@ export default function CorporateGiftingPage() {
             ))}
           </ul>
           <p className="meta" style={{ marginTop: '1.5rem' }}>
-            Mixes are put together with you, from bakes that travel well.
-            Tell us about dietary needs early and we&rsquo;ll tell you
-            honestly what we can do.
+            Mixes are put together with you. Vegetarian, eggless and
+            nut-free boxes can be arranged — say so early and we will plan the
+            mix around it.
           </p>
         </div>
       </section>
 
       <section className="section wrap">
         <h2>How it works</h2>
-        <ul className="facts">
-          <li>
-            <span>Tell us</span>
-            <span>How many boxes, the date, and where they need to go</span>
-          </li>
-          <li>
-            <span>We send</span>
-            <span>
-              A written proposal: the box, what goes in it, branding, delivery
-              and invoicing
-            </span>
-          </li>
-        </ul>
-        <p className="meta" style={{ marginTop: '1.5rem' }}>
-          Minimums, lead time, branding options, delivery to one or many
-          addresses, and GST invoicing are all confirmed in that proposal.
+        <p>
           Every order is quoted, because the box, the count and the branding
-          all change the number. We&rsquo;ll give you a firm figure before
-          anything is made.
+          all change the number. Message us the occasion and roughly how many
+          boxes, and we&rsquo;ll come back with a firm figure before anything
+          is made.
         </p>
       </section>
 
@@ -99,27 +84,14 @@ export default function CorporateGiftingPage() {
         <div className="wrap">
           <h2>Tell us what you need</h2>
           <p>
-            The more of this you can give us up front, the faster the quote
-            comes back.
+            The quickest route is a message or a call. Share the occasion, how
+            many boxes and when you need them, and we&rsquo;ll take it from
+            there.
           </p>
-          <EnquiryForm
-            type="corporate"
-            source="web-gifting-corporate-form"
-            fields={[
-              { name: 'company', label: 'Company' },
-              { name: 'name', label: 'Your name' },
-              { name: 'phone', label: 'Phone or WhatsApp', type: 'tel' },
-              { name: 'email', label: 'Email', type: 'email' },
-              { name: 'occasion', label: 'Occasion', placeholder: 'Diwali, client gifting, onboarding…' },
-              { name: 'quantity', label: 'How many boxes' },
-              { name: 'date', label: 'Needed by', type: 'date' },
-              {
-                name: 'message',
-                label: 'Anything else',
-                type: 'textarea',
-                placeholder: 'Dietary requirements, branding, delivery addresses…',
-              },
-            ]}
+          <EnquiryCta
+            label="Message us on WhatsApp"
+            message="Hi Selkie’s, I’d like a quote for corporate gifting."
+            source="web-gifting-corporate-foot"
           />
         </div>
       </section>

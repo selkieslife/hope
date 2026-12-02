@@ -73,9 +73,9 @@ export function Footer() {
               the footfall channel and wiring delivery into it converts walk-in
               intent into break-even orders. */}
           <p className="meta" style={{ marginTop: '0.5rem' }}>
-            <a href={site.swiggy}>Swiggy</a>
+            {site.swiggy ? <a href={site.swiggy}>Swiggy</a> : null}
             <br />
-            <a href={site.zomato}>Zomato</a>
+            {site.zomato ? <a href={site.zomato}>Zomato</a> : null}
           </p>
         </div>
       </div>

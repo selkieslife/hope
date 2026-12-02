@@ -121,16 +121,19 @@ export default function VisitPage() {
         <div className="wrap">
           <h2>Can&rsquo;t come up?</h2>
           <p>
-            We&rsquo;re on Swiggy and Zomato. Some things travel better than
-            others — anything built on choux pastry is best eaten here.
+            We&rsquo;re on Swiggy and Zomato.
           </p>
           <div className="actions">
-            <a className="btn" href={site.swiggy}>
-              Swiggy
-            </a>
-            <a className="btn" href={site.zomato}>
-              Zomato
-            </a>
+            {site.swiggy ? (
+              <a className="btn" href={site.swiggy}>
+                Swiggy
+              </a>
+            ) : null}
+            {site.zomato ? (
+              <a className="btn" href={site.zomato}>
+                Zomato
+              </a>
+            ) : null}
           </div>
         </div>
       </section>

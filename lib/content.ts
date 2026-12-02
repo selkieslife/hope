@@ -88,7 +88,6 @@ export function allStories(): Map<Slug, Story> {
       hook: asString(data.hook),
       taste: asString(data.taste),
       howToEat: asString(data.howToEat) || undefined,
-      freshness: asString(data.freshness) || undefined,
       fromOurKitchen: section('from our kitchen'),
       origin: section('the story'),
       sources: asList(data.sources),

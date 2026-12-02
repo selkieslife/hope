@@ -90,10 +90,6 @@ export default async function ItemPage({
           <>
             <p className="lede">{story.hook}</p>
 
-            {story.freshness ? (
-              <p className="freshness">{story.freshness}</p>
-            ) : null}
-
             <section className="layer">
               <p className="layer__label">How it tastes</p>
               <p>{story.taste}</p>

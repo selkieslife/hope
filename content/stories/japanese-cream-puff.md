@@ -3,7 +3,6 @@ product: japanese-cream-puff
 hook: A French pastry that Japan made its own, and made lighter.
 taste: A thin crisp shell, then cream that is cold, airy and only just sweet.
 howToEat: In two or three bites, while the shell is still crisp.
-freshness: The shell softens as the cream sits in it. Best within about ten minutes of being filled.
 sources:
   - https://en.wikipedia.org/wiki/Profiterole
   - https://www.sbs.com.au/food/article/japans-french-inspired-cream-puffs-are-worth-travelling-for/96iacpdcy
