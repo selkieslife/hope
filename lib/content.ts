@@ -106,9 +106,11 @@ export function storyFor(slug: Slug): Story | undefined {
 }
 
 /**
- * The fact-check gate. A story is only "approved" when a person has signed it
- * off with a date; until then the page renders but carries a visible draft
- * notice, so an unchecked historical claim can never ship quietly.
+ * The fact-check status. A story or country page is "approved" once a person
+ * has signed it off with a date. This no longer gates any visible UI (2 Dec
+ * 2026: the on-page draft notice was removed — a "Draft" banner has no place
+ * in front of a guest). It still records which content hasn't been checked
+ * yet, for internal tracking; see the sanity-check to-do.
  */
 export function isApproved(story: Story | Country | undefined): boolean {
   return Boolean(story && story.approvedBy && story.approvedOn);

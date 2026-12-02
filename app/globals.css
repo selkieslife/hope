@@ -430,24 +430,6 @@ img {
 }
 
 /* ---------------------------------------------------------------- */
-/* Draft notice — the fact-check gate, deliberately visible          */
-/* ---------------------------------------------------------------- */
-
-.draft {
-  border: 1px dashed var(--rule-strong);
-  border-radius: 10px;
-  padding: var(--space-3) var(--space-4);
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-  margin: 0 0 var(--space-5);
-  background: var(--white);
-}
-
-.draft strong {
-  color: var(--ink);
-}
-
-/* ---------------------------------------------------------------- */
 /* Sources                                                           */
 /* ---------------------------------------------------------------- */
 

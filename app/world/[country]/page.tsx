@@ -4,13 +4,12 @@ import { notFound } from 'next/navigation';
 import {
   allCountries,
   countryBySlug,
-  isApproved,
   productBySlug,
   productsForCountry,
   toRows,
 } from '@/lib/content';
 import { paragraphs } from '@/lib/frontmatter';
-import { DraftNotice, MenuRows, Prose, Sources } from '@/components/Bits';
+import { MenuRows, Prose, Sources } from '@/components/Bits';
 import { TableAnchor } from '@/components/TableAnchor';
 
 export function generateStaticParams() {
@@ -76,12 +75,6 @@ export default async function CountryPage({
           <h1>{country.name}</h1>
           <p className="lede">{country.hook}</p>
           <TableAnchor country={country.slug} />
-
-          {!isApproved(country) ? (
-            <div style={{ marginTop: '1.5rem' }}>
-              <DraftNotice what="page" />
-            </div>
-          ) : null}
 
           <div className="stack" style={{ marginTop: '1.5rem' }}>
             <Prose paragraphs={paragraphs(country.intro)} />

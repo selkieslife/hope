@@ -3,14 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   allProducts,
-  isApproved,
   pairingsFor,
   primaryCountryForProduct,
   productBySlug,
   storyFor,
 } from '@/lib/content';
 import { paragraphs } from '@/lib/frontmatter';
-import { DraftNotice, Plate, Prose, Sources } from '@/components/Bits';
+import { Plate, Prose, Sources } from '@/components/Bits';
 
 export function generateStaticParams() {
   return allProducts().map((p) => ({ item: p.slug }));
@@ -103,13 +102,11 @@ export default async function ItemPage({
             {/* Held back outside: this is the line a guest gets in the room. */}
             <section className="layer only-cafe">
               <p className="layer__label">From our kitchen</p>
-              {!isApproved(story) ? <DraftNotice what="note" /> : null}
               <Prose paragraphs={paragraphs(story.fromOurKitchen)} />
             </section>
 
             <section className="layer">
               <p className="layer__label">The story</p>
-              {!isApproved(story) ? <DraftNotice what="story" /> : null}
               <Prose paragraphs={paragraphs(story.origin)} />
             </section>
 

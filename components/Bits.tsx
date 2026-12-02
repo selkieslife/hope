@@ -59,23 +59,6 @@ export function MenuRows({ items }: { items: MenuRowItem[] }) {
   );
 }
 
-/**
- * The fact-check gate made visible.
- *
- * A story or country page without a named approver and a date still renders,
- * but says so. An unchecked historical claim in front of a guest who knows
- * the subject is expensive for a premium brand, and a silent draft is how
- * that happens.
- */
-export function DraftNotice({ what }: { what: string }) {
-  return (
-    <p className="draft">
-      <strong>Draft.</strong> This {what} has not been checked and approved
-      yet. Sources are listed at the foot of the page.
-    </p>
-  );
-}
-
 export function Sources({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
