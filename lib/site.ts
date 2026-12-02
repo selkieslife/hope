@@ -33,7 +33,7 @@ export const site = {
   whatsapp: '917208073680',
 
   instagram: 'https://www.instagram.com/selkies.in/',
-  maps: 'https://maps.app.goo.gl/',
+  maps: 'https://maps.app.goo.gl/D7HJ4KuNr9iokyJr5',
 
   /** Aggregators live in Visit and the footer only -- never in the nav. */
   swiggy: 'https://www.swiggy.com/direct/brand/636074?source=swiggy-direct&subSource=google',
