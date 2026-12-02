@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { VisitBlock } from '@/components/VisitBlock';
+import { trackClick } from '@/lib/analytics/attrs';
 
 export const metadata: Metadata = pageMeta({
   title: "Visit Selkie's Café | The Walk, Hiranandani Estate, Thane",
@@ -54,10 +55,26 @@ export default function VisitPage() {
           PopTates and Doolally, and that is the bit that catches everyone out.
         </p>
         <div className="actions">
-          <a className="btn btn--primary" href={site.maps}>
+          <a
+            className="btn btn--primary"
+            href={site.maps}
+            {...trackClick('directions_click', {
+              cta_id: 'visit_hero_directions',
+              source_section: 'visit_hero',
+            })}
+          >
             Get directions
           </a>
-          <a className="btn" href={`tel:${site.phone}`}>
+          <a
+            className="btn"
+            href={`tel:${site.phone}`}
+            {...trackClick('contact_click', {
+              contact_method: 'phone',
+              inquiry_type: 'general',
+              cta_id: 'visit_hero_phone',
+              source_section: 'visit_hero',
+            })}
+          >
             Call {site.phoneDisplay}
           </a>
         </div>
@@ -93,12 +110,30 @@ export default function VisitPage() {
           </p>
           <div className="actions">
             {site.swiggy ? (
-              <a className="btn" href={site.swiggy}>
+              <a
+                className="btn"
+                href={site.swiggy}
+                {...trackClick('partner_click', {
+                  platform: 'swiggy',
+                  action_type: 'order_delivery',
+                  cta_id: 'visit_delivery_swiggy',
+                  source_section: 'visit_delivery',
+                })}
+              >
                 Swiggy
               </a>
             ) : null}
             {site.zomato ? (
-              <a className="btn" href={site.zomato}>
+              <a
+                className="btn"
+                href={site.zomato}
+                {...trackClick('partner_click', {
+                  platform: 'zomato',
+                  action_type: 'order_delivery',
+                  cta_id: 'visit_delivery_zomato',
+                  source_section: 'visit_delivery',
+                })}
+              >
                 Zomato
               </a>
             ) : null}

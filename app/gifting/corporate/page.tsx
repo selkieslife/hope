@@ -4,6 +4,8 @@ import { allProducts } from '@/lib/content';
 import { EnquiryCta } from '@/components/Enquiry';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
+import { trackExposure } from '@/lib/analytics/attrs';
+import { categoryValue, countryValue } from '@/lib/analytics/schema';
 
 /**
  * Its own metadata, because this page gets forwarded.
@@ -38,6 +40,8 @@ export default function CorporateGiftingPage() {
           label="Request a gifting quote"
           message="Hi Selkie’s, I’d like a quote for corporate gifting."
           source="web-gifting-corporate"
+          inquiryType="gifting"
+          placement="gifting_corporate_hero"
         />
       </section>
 
@@ -49,8 +53,20 @@ export default function CorporateGiftingPage() {
             catalogue, so what your client opens is what we actually make.
           </p>
           <ul className="cards">
-            {inBoxes.slice(0, 6).map((product) => (
-              <li className="card" key={product.slug}>
+            {inBoxes.slice(0, 6).map((product, i) => (
+              <li
+                className="card"
+                key={product.slug}
+                {...trackExposure('product_impression', {
+                  product_id: product.slug,
+                  product_name: product.name,
+                  product_country: countryValue(product.originCountry),
+                  category: categoryValue(product.category),
+                  list_id: 'gifting_corporate_range',
+                  list_position: i + 1,
+                  source_section: 'gifting_corporate_range',
+                })}
+              >
                 <Plate image={product.image} alt={product.imageAlt} wide />
                 <h3 style={{ marginTop: '0.75rem' }}>{product.name}</h3>
                 <p>{product.blurb}</p>
@@ -87,6 +103,8 @@ export default function CorporateGiftingPage() {
             label="Message us on WhatsApp"
             message="Hi Selkie’s, I’d like a quote for corporate gifting."
             source="web-gifting-corporate-foot"
+            inquiryType="gifting"
+            placement="gifting_corporate_footer"
           />
         </div>
       </section>

@@ -12,6 +12,7 @@ import { site } from '@/lib/site';
 import { PostcardDeck, type Postcard } from '@/components/PostcardDeck';
 import { VisitBlock } from '@/components/VisitBlock';
 import { CountryExplorer, type CountryEntry } from '@/components/CountryExplorer';
+import { trackExposure } from '@/lib/analytics/attrs';
 
 export const metadata: Metadata = pageMeta({
   title: site.titleSuffix,
@@ -45,6 +46,7 @@ function buildDeck(): Postcard[] {
       imageAlt: product.imageAlt,
       from: country?.name ?? '',
       fromSlug: country?.slug ?? '',
+      category: product.category,
       hook: story.hook,
       taste: story.taste,
       howToEat: story.howToEat,
@@ -102,7 +104,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section wrap">
+      <section
+        className="section wrap"
+        {...trackExposure('section_view', { section_id: 'country_explorer' })}
+      >
         <p className="eyebrow">The World</p>
         <h2>Where to next?</h2>
         <p className="lede">
@@ -123,7 +128,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section wrap">
+      <section
+        className="section wrap"
+        {...trackExposure('section_view', { section_id: 'home_services' })}
+      >
         <ul className="cards">
           <li className="card">
             <Link href="/cakes">

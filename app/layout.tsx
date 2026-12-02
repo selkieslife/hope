@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { BusinessSchema, Footer, Masthead, StickyBar } from '@/components/Chrome';
 import { modeBootstrapScript } from '@/lib/mode';
+import { consentBootstrapScript } from '@/lib/analytics/consent';
+import { AnalyticsRoot } from '@/components/analytics/AnalyticsRoot';
 import { site } from '@/lib/site';
 import { defaultOgImage } from '@/lib/seo';
 
@@ -29,6 +31,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Sets data-mode before first paint, so a guest who scans a table
             never sees the outside-mode layout flash first. */}
         <script dangerouslySetInnerHTML={{ __html: modeBootstrapScript }} />
+        {/* Default-denied consent, and GTM only for a stored "yes" on an
+            allowed host. Must stay after the mode script (site_mode reads
+            data-mode) and before anything else that could talk to Google. */}
+        <script dangerouslySetInnerHTML={{ __html: consentBootstrapScript() }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
@@ -42,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <Footer />
         <StickyBar />
+        <AnalyticsRoot />
       </body>
     </html>
   );

@@ -13,6 +13,8 @@ import {
 } from '@/lib/content';
 import { paragraphs } from '@/lib/frontmatter';
 import { Plate, Prose, Sources } from '@/components/Bits';
+import { trackExposure, trackProductCard } from '@/lib/analytics/attrs';
+import { categoryValue, countryValue } from '@/lib/analytics/schema';
 
 export function generateStaticParams() {
   return allProducts().map((p) => ({ item: p.slug }));
@@ -71,6 +73,10 @@ export default async function ItemPage({
   const story = storyFor(item);
   const primary = primaryCountryForProduct(item);
   const pairs = pairingsFor(item);
+  const productCtx = {
+    product_id: product.slug,
+    product_country: countryValue(product.originCountry),
+  };
 
   return (
     <>
@@ -102,19 +108,28 @@ export default async function ItemPage({
             </section>
 
             {/* Held back outside: this is the line a guest gets in the room. */}
-            <section className="layer only-cafe">
+            <section
+              className="layer only-cafe"
+              {...trackExposure('section_view', { section_id: 'kitchen_story', ...productCtx })}
+            >
               <p className="layer__label">From our kitchen</p>
               <Prose paragraphs={paragraphs(story.fromOurKitchen)} />
             </section>
 
-            <section className="layer">
+            <section
+              className="layer"
+              {...trackExposure('section_view', { section_id: 'product_story', ...productCtx })}
+            >
               <p className="layer__label">The story</p>
               <Prose paragraphs={paragraphs(story.origin)} />
             </section>
 
             {/* Outside: the reason to come in. */}
             {primary ? (
-              <div className="tease only-outside">
+              <div
+                className="tease only-outside"
+                {...trackExposure('section_view', { section_id: 'visit_tease', ...productCtx })}
+              >
                 <p>
                   There&rsquo;s one more part to this that we only tell at the
                   table — how we make it, and why. Come and find the{' '}
@@ -136,9 +151,21 @@ export default async function ItemPage({
               <section className="layer only-cafe">
                 <p className="layer__label">Pair it with</p>
                 <ul className="cards">
-                  {pairs.map((pair) => (
+                  {pairs.map((pair, i) => (
                     <li className="card" key={pair.product.slug}>
-                      <Link href={`/menu/${pair.product.slug}`}>
+                      <Link
+                        href={`/menu/${pair.product.slug}`}
+                        {...trackProductCard({
+                          product_id: pair.product.slug,
+                          product_name: pair.product.name,
+                          product_country: countryValue(pair.product.originCountry),
+                          category: categoryValue(pair.product.category),
+                          list_id: 'product_pairings',
+                          list_position: i + 1,
+                          source_section: 'product_pairings',
+                          interaction_type: 'detail_page',
+                        })}
+                      >
                         <h3>{pair.product.name}</h3>
                       </Link>
                       <p>{pair.reason}</p>

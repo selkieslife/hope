@@ -219,6 +219,8 @@ export function toRow(product: Product): MenuRowItem {
     from: country?.name ?? '',
     image: product.image,
     imageAlt: product.imageAlt,
+    category: product.category,
+    countrySlug: country?.slug ?? '',
   };
 }
 

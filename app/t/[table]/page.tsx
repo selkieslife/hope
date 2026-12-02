@@ -33,6 +33,8 @@ export default async function TableQr({
       to={`/world/${record.country}/`}
       table={record.id}
       label={`Table ${record.id}`}
+      placement="table"
+      qrRef={record.id}
     />
   );
 }

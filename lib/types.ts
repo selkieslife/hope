@@ -225,6 +225,10 @@ export interface MenuRowItem {
   from: string;
   image: string;
   imageAlt: string;
+  /** POS category, for analytics context only. */
+  category: string;
+  /** Country slug, or empty. `from` is its display name. */
+  countrySlug: string;
 }
 
 /* ------------------------------------------------------------------ */

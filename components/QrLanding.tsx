@@ -3,6 +3,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { enterCafeMode } from '@/lib/mode';
+import { analyticsConfig } from '@/lib/analytics/config';
+import { captureHop, type QrPlacement } from '@/lib/analytics/attribution';
 
 /**
  * What every printed code actually points at.
@@ -19,17 +21,26 @@ export function QrLanding({
   to,
   table,
   label,
+  placement,
+  qrRef,
 }: {
   to: string;
   table?: string;
   label: string;
+  /** Which printed code this is, for scan attribution. */
+  placement: QrPlacement;
+  /** Table id or product slug. */
+  qrRef?: string;
 }) {
   const router = useRouter();
 
   useEffect(() => {
     enterCafeMode(table);
+    // The hop is not a page view; carry the scan's campaign to the
+    // destination's page_view instead (lib/analytics/attribution.ts).
+    if (analyticsConfig.enabled) captureHop(window.location.search, placement, qrRef);
     router.replace(to);
-  }, [router, to, table]);
+  }, [router, to, table, placement, qrRef]);
 
   return (
     <section className="section wrap">

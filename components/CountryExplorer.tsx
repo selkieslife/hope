@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
+import { trackClick, trackExposure } from '@/lib/analytics/attrs';
+import { categoryValue, countryValue } from '@/lib/analytics/schema';
 
 export interface CountryCard {
   slug: string;
@@ -64,6 +66,13 @@ export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
                 type="button"
                 aria-pressed={c.slug === active}
                 onClick={() => setActive(c.slug)}
+                {...(c.slug === active
+                  ? {}
+                  : trackClick('country_select', {
+                      selected_country: countryValue(c.slug)!,
+                      previous_country: countryValue(active),
+                      source_section: 'home_country_explorer',
+                    }))}
               >
                 {c.slug === active ? <PinMark className="places-pin" /> : null}
                 {c.name}
@@ -85,7 +94,14 @@ export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
         <div aria-live="polite">
           <div className="postgrid">
             {country.cards.map((card, idx) => (
-              <PostcardTile key={card.slug} card={card} place={country.name} tint={idx % 3} />
+              <PostcardTile
+                key={card.slug}
+                card={card}
+                place={country.name}
+                countrySlug={country.slug}
+                position={idx + 1}
+                tint={idx % 3}
+              />
             ))}
           </div>
           <p className="meta">
@@ -122,15 +138,28 @@ const tints = ['ground-pink', 'ground-blue', 'ground-grey'];
 function PostcardTile({
   card,
   place,
+  countrySlug,
+  position,
   tint,
 }: {
   card: CountryCard;
   place: string;
+  countrySlug: string;
+  position: number;
   tint: number;
 }) {
   const [flipped, setFlipped] = useState(false);
+  const product = {
+    product_id: card.slug,
+    product_name: card.name,
+    product_country: countryValue(countrySlug),
+    category: categoryValue(card.category),
+    list_id: 'home_country_explorer' as const,
+    list_position: position,
+    source_section: 'home_country_explorer' as const,
+  };
   return (
-    <article className="postal">
+    <article className="postal" {...trackExposure('product_impression', product)}>
       {flipped ? (
         <div className="reply">
           <p className="eyebrow">
@@ -149,6 +178,7 @@ function PostcardTile({
           className={`mail ${tints[tint]}`}
           aria-expanded={false}
           onClick={() => setFlipped(true)}
+          {...trackClick('product_open', { ...product, interaction_type: 'expand' })}
         >
           <p className="eyebrow">
             {place} &middot; {card.category}

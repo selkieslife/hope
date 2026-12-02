@@ -1,5 +1,18 @@
 import Link from 'next/link';
 import type { MenuRowItem } from '@/lib/types';
+import { trackProductCard } from '@/lib/analytics/attrs';
+import {
+  categoryValue,
+  countryValue,
+  type ListId,
+  type SourceSection,
+} from '@/lib/analytics/schema';
+
+/** Which product collection a row belongs to, for impressions and opens. */
+export interface ListContext {
+  id: ListId;
+  section: SourceSection;
+}
 
 /**
  * Presentational pieces only.
@@ -34,10 +47,31 @@ export function Plate({
  * country-nested one, so an item with several influences, or none, still has
  * one page that Google indexes once.
  */
-export function MenuRow({ item }: { item: MenuRowItem }) {
+export function MenuRow({
+  item,
+  list,
+  position,
+}: {
+  item: MenuRowItem;
+  list?: ListContext;
+  position?: number;
+}) {
+  const attrs =
+    list && position
+      ? trackProductCard({
+          product_id: item.slug,
+          product_name: item.name,
+          product_country: countryValue(item.countrySlug),
+          category: categoryValue(item.category),
+          list_id: list.id,
+          list_position: position,
+          source_section: list.section,
+          interaction_type: 'detail_page',
+        })
+      : {};
   return (
     <li className="row">
-      <Link href={`/menu/${item.slug}`}>
+      <Link href={`/menu/${item.slug}`} {...attrs}>
         <Plate image={item.image} alt={item.imageAlt} />
         <div>
           <div className="row__name">{item.name}</div>
@@ -49,11 +83,11 @@ export function MenuRow({ item }: { item: MenuRowItem }) {
   );
 }
 
-export function MenuRows({ items }: { items: MenuRowItem[] }) {
+export function MenuRows({ items, list }: { items: MenuRowItem[]; list?: ListContext }) {
   return (
     <ul className="rows">
-      {items.map((item) => (
-        <MenuRow key={item.slug} item={item} />
+      {items.map((item, i) => (
+        <MenuRow key={item.slug} item={item} list={list} position={i + 1} />
       ))}
     </ul>
   );

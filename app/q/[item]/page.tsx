@@ -23,5 +23,5 @@ export default async function ItemQr({
   const product = productBySlug(item);
   if (!product) notFound();
 
-  return <QrLanding to={`/menu/${product.slug}/`} label={product.name} />;
+  return <QrLanding to={`/menu/${product.slug}/`} label={product.name} placement="tag" qrRef={product.slug} />;
 }
