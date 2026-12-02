@@ -108,6 +108,12 @@ describe('payload', () => {
     expect(second.category).toBeUndefined();
   });
 
+  it('puts the sanitised current URL on every event', () => {
+    go('/menu/?view=craving&phone=9876543210#coffee');
+    track('category_select', { category: 'coffee', source_section: 'menu_jump_links' });
+    expect(pushed[0].page_location).toBe('https://www.selkies.in/menu/?view=craving');
+  });
+
   it('marks staff browsers as internal traffic', () => {
     applyFlagParams('?selkies_internal=on');
     expect(window.localStorage.getItem(INTERNAL_KEY)).toBe('1');

@@ -301,6 +301,7 @@ await test('intent: WhatsApp handoff intact, tagged message kept, nothing person
     { m: c[0].contact_method, i: c[0].inquiry_type, id: c[0].cta_id, s: c[0].source_section, p: c[0].page_type },
     { m: 'whatsapp', i: 'custom_cake', id: 'cakes_hero_whatsapp', s: 'cakes_hero', p: 'custom_cakes' },
   );
+  assert.equal(c[0].page_location, `${ON}/cakes/`, 'click event lacks the current page');
   const blob = JSON.stringify(t.log);
   assert.doesNotMatch(blob, /wa\.me|tel:|availability for a cake|7208073680/);
   await t.ctx.close();

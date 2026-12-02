@@ -76,7 +76,7 @@ export function canSend(): boolean {
 export function buildPayload(
   name: EventName,
   params: Record<string, unknown>,
-  ctx: { pathname: string },
+  ctx: { pathname: string; location?: string | null },
 ): Payload | null {
   const { ok, params: clean, problems } = validateEvent(name, params);
   problems.forEach((p) => deps.warn(p));
@@ -86,6 +86,10 @@ export function buildPayload(
   const flags = readFlags();
   return {
     ...emptyPayload(),
+    // Every event carries the sanitised current URL. Without it GA4 falls
+    // back to the Google tag's stored location, which is stale after a
+    // client-side navigation and not sanitised by this code.
+    page_location: ctx.location ?? undefined,
     ...clean,
     page_type: pageType,
     audience_context: audienceFor(pageType),
@@ -100,7 +104,10 @@ export function buildPayload(
 export function track(name: EventName, params: Record<string, unknown>): boolean {
   try {
     if (!canSend()) return false;
-    const payload = buildPayload(name, params, { pathname: window.location.pathname });
+    const payload = buildPayload(name, params, {
+      pathname: window.location.pathname,
+      location: sanitizeLocation(window.location.href),
+    });
     if (!payload) return false;
     deps.push(payload);
     return true;

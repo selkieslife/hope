@@ -198,7 +198,8 @@ export const PARAMS = {
   site_mode: { kind: 'enum', values: SITE_MODES },
   schema_version: { kind: 'enum', values: [SCHEMA_VERSION] },
 
-  // page_view only (sanitised in lib/analytics/url.ts)
+  // page_location: on every event (sanitised in lib/analytics/url.ts);
+  // page_referrer and page_title: page_view only
   page_location: { kind: 'url' },
   page_referrer: { kind: 'url' },
   page_title: { kind: 'text', max: 100 },
@@ -339,7 +340,7 @@ export type EventName = keyof typeof EVENTS;
 export const EVENT_NAMES = Object.keys(EVENTS) as EventName[];
 
 /** Added to every event by the dispatcher. */
-export const CONTEXT_KEYS = ['page_type', 'audience_context', 'site_mode', 'schema_version'] as const;
+export const CONTEXT_KEYS = ['page_location', 'page_type', 'audience_context', 'site_mode', 'schema_version'] as const;
 export const FLAG_KEYS = ['traffic_type', 'debug_mode'] as const;
 
 /* ------------------------------------------------------------------ */

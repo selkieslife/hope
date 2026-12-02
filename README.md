@@ -79,3 +79,15 @@ unchecked number cannot ship quietly. Work through that list, then delete the
 entries.
 
 Real photography is the critical path: every image is a placeholder plate today.
+
+## Analytics
+
+Consent-gated GTM → GA4 (+ optional Clarity), off unless `NEXT_PUBLIC_GTM_ID`
+is set on an allowed host. The event contract is `lib/analytics/schema.ts`;
+components only add `data-track` / `data-impression` attributes. Everything
+else — event catalogue, GTM and GA4 setup, UTMs, enquiry register, reporting,
+tests, rollback — is in `docs/analytics/README.md`.
+
+    npm test                       # unit tests
+    npm run build:analytics-test   # build with a test container id
+    npm run test:e2e               # browser checks against ./out

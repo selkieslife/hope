@@ -1,0 +1,12 @@
+placement,url,status,notes
+Instagram bio,https://www.selkies.in/?utm_source=instagram&utm_medium=social&utm_campaign=always_on&utm_content=bio,ready - not applied,Replace the bio link when you choose to
+Google Business Profile website button,https://www.selkies.in/?utm_source=google&utm_medium=organic&utm_campaign=gbp_profile&utm_content=website_button,ready - not applied,GBP > Edit profile > Website
+Ground-floor standee QR (The Walk),https://www.selkies.in/visit/?utm_source=the_walk&utm_medium=qr&utm_campaign=store_discovery&utm_content=ground_floor_standee,ready - not printed,Only QR that can indicate new footfall intent
+Packaging QR - cake box,https://www.selkies.in/?utm_source=packaging&utm_medium=qr&utm_campaign=repeat_visit&utm_content=cake_box,ready - not printed,Never point packaging at /t /q /m
+Packaging QR - gift box,https://www.selkies.in/?utm_source=packaging&utm_medium=qr&utm_campaign=repeat_visit&utm_content=gift_box,ready - not printed,
+Packaging QR - bread bag,https://www.selkies.in/menu/?utm_source=packaging&utm_medium=qr&utm_campaign=repeat_visit&utm_content=bread_bag,ready - not printed,
+Table QR (any table),https://www.selkies.in/t/07/,automatic,Print without UTMs; the site adds cafe/qr/in_store_menu/table_tent/table_07
+Name-tag QR (any item),https://www.selkies.in/q/japanese-cream-puff/,automatic,Print without UTMs; the site adds cafe/qr/in_store_menu/name_tag/<slug>
+Menu-card QR,https://www.selkies.in/m/,automatic,Print without UTMs; the site adds cafe/qr/in_store_menu/menu_card
+WhatsApp broadcast (template),https://www.selkies.in/<landing>/?utm_source=whatsapp&utm_medium=messaging&utm_campaign=<specific_campaign>&utm_content=<message_variant>,template,Build with tools/campaign-link.mjs
+Instagram paid (template),https://www.selkies.in/<landing>/?utm_source=instagram&utm_medium=paid_social&utm_campaign=<campaign>&utm_content=<creative_id>,template,Build with tools/campaign-link.mjs
