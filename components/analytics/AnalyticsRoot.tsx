@@ -14,7 +14,7 @@ import { applyFlagParams } from '@/lib/analytics/flags';
 import { captureLanding } from '@/lib/analytics/attribution';
 import { isHopRoute } from '@/lib/analytics/page';
 import { sendPageView, track } from '@/lib/analytics/dispatch';
-import { ATTR_CLICK, ATTR_EXPOSURE, readEventName, readParams } from '@/lib/analytics/attrs';
+import { ATTR_CLICK, ATTR_EXPOSURE, exposureKey, readEventName, readParams } from '@/lib/analytics/attrs';
 import { EVENTS, type EventName } from '@/lib/analytics/schema';
 import { ExposureTracker, type ExposureEntry } from '@/lib/analytics/exposure';
 import { sanitizeReferrer } from '@/lib/analytics/url';
@@ -46,15 +46,6 @@ function allowedParams(name: EventName, raw: Record<string, string>): Record<str
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(raw)) if (allowed.has(k)) out[k] = v;
   return out;
-}
-
-function exposureKey(el: Element): string | null {
-  const name = readEventName(el, ATTR_EXPOSURE);
-  if (!name) return null;
-  const p = readParams(el);
-  const id = p.product_id ?? p.section_id;
-  if (!id) return null;
-  return `${name}|${id}|${p.list_id ?? ''}`;
 }
 
 function enabledHere(): boolean {

@@ -97,6 +97,9 @@ export function sanitizeLocation(href: string, extra: [string, string][] = []): 
       if (clean !== null) kept.push([k, clean]);
     }
   }
+  // One canonical order, so the same page always yields the same string.
+  const order = [...ATTRIBUTION_PARAMS, ...FUNCTIONAL_PARAMS] as readonly string[];
+  kept.sort((x, y) => order.indexOf(x[0]) - order.indexOf(y[0]));
   const query = kept.length ? `?${new URLSearchParams(kept).toString()}` : '';
   return `${url.protocol}//${url.host.toLowerCase()}${url.pathname}${query}`;
 }

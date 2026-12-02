@@ -95,3 +95,18 @@ export function readEventName(el: Element, attr: typeof ATTR_CLICK | typeof ATTR
   const name = el.getAttribute(attr);
   return isEventName(name) ? name : null;
 }
+
+/**
+ * Identity for exposure dedupe. A section's identity is its section_id even
+ * when it also carries the page's product_id as context — otherwise the
+ * story, the kitchen layer and the visit tease on one product page would all
+ * share one key and only the first would ever count.
+ */
+export function exposureKey(el: Element): string | null {
+  const name = readEventName(el, ATTR_EXPOSURE);
+  if (!name) return null;
+  const p = readParams(el);
+  const id = name === 'section_view' ? p.section_id : p.product_id;
+  if (!id) return null;
+  return `${name}|${id}|${p.list_id ?? ''}`;
+}
