@@ -1,0 +1,871 @@
+/*
+ * Selkie's design values (DEC-0009 and the Nov 2026 grid decision).
+ *
+ * Fraunces semibold for headlines, Karla for body. The grid palette — pink,
+ * light blue, warm grey, cream — is used as grounds; the logo-deck blue is
+ * the ink. Pure white is reserved for labels so it reads as a label.
+ *
+ * Premium, sophisticated, playful in that order. The three logo colours on
+ * their own read girlish, so grounds rotate and the blue does the structural
+ * work. No seal motif anywhere: travel and discovery are what landed with
+ * guests, so the recurring devices are postcard, passport and route.
+ *
+ * REPLACE the hex values below with the exact brand values before launch.
+ */
+
+:root {
+  --ink: #16314c;
+  --ink-soft: #46617b;
+  --ink-faint: #8097ab;
+
+  --cream: #f8f2e7;
+  --pink: #f2dade;
+  --blue: #dde8f1;
+  --warm-grey: #ded8cd;
+  --white: #ffffff;
+
+  --rule: #d9d1c2;
+  --rule-strong: #b9ae99;
+
+  --measure: 34rem;
+  --page: 68rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --sticky-h: 3.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Karla', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  /* room for the sticky bar */
+  padding-bottom: calc(var(--sticky-h) + env(safe-area-inset-bottom, 0px));
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-optical-sizing: auto;
+  line-height: 1.15;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(2rem, 7vw, 3.1rem);
+}
+h2 {
+  font-size: clamp(1.4rem, 4.4vw, 1.9rem);
+}
+h3 {
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0 0 var(--space-4);
+  max-width: var(--measure);
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ---------------------------------------------------------------- */
+/* Layout                                                            */
+/* ---------------------------------------------------------------- */
+
+.wrap {
+  width: 100%;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+
+.section {
+  padding: var(--space-7) 0;
+}
+
+.section--tight {
+  padding: var(--space-6) 0;
+}
+
+.ground-pink {
+  background: var(--pink);
+}
+.ground-blue {
+  background: var(--blue);
+}
+.ground-grey {
+  background: var(--warm-grey);
+}
+.ground-white {
+  background: var(--white);
+}
+
+.rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: var(--space-6) 0;
+}
+
+/* ---------------------------------------------------------------- */
+/* Header                                                            */
+/* ---------------------------------------------------------------- */
+
+.masthead {
+  padding: var(--space-5) 0 var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead__inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.nav a {
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+}
+
+.nav a:hover,
+.nav a[aria-current='page'] {
+  border-bottom-color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- */
+/* Eyebrow, lede                                                     */
+/* ---------------------------------------------------------------- */
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 var(--space-3);
+}
+
+.lede {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- */
+/* Buttons                                                           */
+/* ---------------------------------------------------------------- */
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin: var(--space-5) 0 0;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn--primary {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+/* ---------------------------------------------------------------- */
+/* Menu rows                                                         */
+/* ---------------------------------------------------------------- */
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  border-bottom: 1px solid var(--rule);
+}
+
+.row a {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4) 0;
+  text-decoration: none;
+}
+
+.row__name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.row__blurb {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  margin: 2px 0 0;
+  max-width: var(--measure);
+}
+
+.row__from {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: var(--space-2) 0 0;
+}
+
+/* A plate stands in until the real photograph exists. */
+.plate {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  display: grid;
+  place-items: center;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  overflow: hidden;
+}
+
+.plate--wide {
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Cards                                                             */
+/* ---------------------------------------------------------------- */
+
+.cards {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: var(--space-5);
+}
+
+.card a {
+  text-decoration: none;
+}
+
+.card h3 {
+  margin-bottom: var(--space-2);
+}
+
+.card p {
+  font-size: 0.93rem;
+  color: var(--ink-soft);
+  margin-bottom: 0;
+}
+
+/* Country card: photo, item name and hook together (DEC W-04). */
+.country-card {
+  display: block;
+  text-decoration: none;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.country-card__body {
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+
+.country-card__country {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.country-card__item {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.country-card__hook {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- */
+/* Story layers                                                      */
+/* ---------------------------------------------------------------- */
+
+.layer {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.layer__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 var(--space-3);
+}
+
+.pull {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.25rem, 3.6vw, 1.55rem);
+  line-height: 1.3;
+  margin: 0 0 var(--space-4);
+  max-width: 30rem;
+}
+
+/* The line that holds the reveal back for people reading from outside. */
+.tease {
+  background: var(--blue);
+  border-radius: 12px;
+  padding: var(--space-5);
+  margin: var(--space-6) 0 0;
+}
+
+.tease p {
+  margin-bottom: 0;
+}
+
+.freshness {
+  display: inline-block;
+  background: var(--pink);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+  margin-bottom: var(--space-4);
+}
+
+/* ---------------------------------------------------------------- */
+/* Draft notice — the fact-check gate, deliberately visible          */
+/* ---------------------------------------------------------------- */
+
+.draft {
+  border: 1px dashed var(--rule-strong);
+  border-radius: 10px;
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin: 0 0 var(--space-5);
+  background: var(--white);
+}
+
+.draft strong {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- */
+/* Sources                                                           */
+/* ---------------------------------------------------------------- */
+
+.sources {
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  margin: var(--space-5) 0 0;
+}
+
+.sources ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.1rem;
+}
+
+.sources li {
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- */
+/* Forms                                                             */
+/* ---------------------------------------------------------------- */
+
+.field {
+  margin: 0 0 var(--space-4);
+  max-width: var(--measure);
+}
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  margin-bottom: var(--space-2);
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--white);
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.field textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.checkline {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  max-width: var(--measure);
+  margin-bottom: var(--space-4);
+  font-size: 0.9rem;
+}
+
+.checkline input {
+  margin-top: 0.3rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Facts list (lead times, coverage, minimums)                       */
+/* ---------------------------------------------------------------- */
+
+.facts {
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+  max-width: var(--measure);
+}
+
+.facts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+.facts span:first-child {
+  color: var(--ink-soft);
+}
+
+.facts span:last-child {
+  text-align: right;
+}
+
+.tbd {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+/* ---------------------------------------------------------------- */
+/* Sticky bar — the action is never more than one tap away           */
+/* ---------------------------------------------------------------- */
+
+.sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--ink);
+  color: var(--cream);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.sticky a {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-4) var(--space-2);
+  text-decoration: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  border-right: 1px solid rgba(248, 242, 231, 0.18);
+}
+
+.sticky a:last-child {
+  border-right: 0;
+}
+
+/* Mode-dependent bits. The bootstrap script sets data-mode before paint, so
+   neither bar ever flashes. */
+[data-mode='cafe'] .only-outside {
+  display: none !important;
+}
+
+[data-mode='outside'] .only-cafe,
+html:not([data-mode='cafe']) .only-cafe {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Menu view toggle                                                  */
+/* ---------------------------------------------------------------- */
+
+.views {
+  display: inline-flex;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: var(--space-5) 0 var(--space-6);
+}
+
+.views button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.2rem;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.craving-group {
+  margin: 0 0 var(--space-6);
+}
+
+.craving-group h2 {
+  margin-bottom: var(--space-3);
+}
+
+/* ---------------------------------------------------------------- */
+/* Footer                                                            */
+/* ---------------------------------------------------------------- */
+
+.footer {
+  border-top: 1px solid var(--rule);
+  margin-top: var(--space-8);
+  padding: var(--space-6) 0 var(--space-7);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.footer a {
+  color: inherit;
+}
+
+.footer__cols {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+/* ---------------------------------------------------------------- */
+/* Utilities                                                         */
+/* ---------------------------------------------------------------- */
+
+.stack > * + * {
+  margin-top: var(--space-4);
+}
+
+.backlink {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  margin-bottom: var(--space-4);
+}
+
+.backlink:hover {
+  text-decoration: underline;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .nav {
+    gap: var(--space-4);
+    font-size: 0.85rem;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Home: hero deck, pills, visit                                     */
+/* ---------------------------------------------------------------- */
+
+.home-hero__grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.home-hero__title {
+  font-size: clamp(2.4rem, 8vw, 4.2rem);
+  line-height: 1.04;
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 52rem) {
+  .home-hero__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.deck {
+  width: 100%;
+  max-width: 30rem;
+  justify-self: center;
+}
+
+.deck__stage {
+  position: relative;
+  aspect-ratio: 1.29;
+}
+
+.deck__sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  border-radius: 6px;
+  box-shadow: 0 10px 22px -12px rgba(22, 49, 76, 0.35);
+}
+.deck__sheet--a {
+  transform: rotate(-6deg);
+}
+.deck__sheet--b {
+  transform: rotate(-2.5deg);
+}
+
+.postcard {
+  position: absolute;
+  inset: 0;
+  transform: rotate(1.5deg);
+  background: var(--white);
+  border-radius: 6px;
+  box-shadow: 0 14px 26px -12px rgba(22, 49, 76, 0.4);
+}
+
+.postcard__front {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.6rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.postcard__front img {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.postcard__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.7rem 0.3rem 0.2rem;
+}
+
+.postcard__name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.postcard__cue {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.postcard__back {
+  height: 100%;
+  overflow: auto;
+  padding: var(--space-5);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.postcard__back p {
+  margin-bottom: var(--space-3);
+}
+
+.postcard__title {
+  margin-bottom: var(--space-3);
+}
+
+.postcard__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: 0.9rem;
+}
+
+.postcard__flip {
+  margin-top: var(--space-3);
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.deck__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.circle {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.circle:hover {
+  background: var(--white);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  margin: var(--space-5) 0;
+  padding: 0;
+}
+
+.home-visit {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.home-visit__photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+@media (min-width: 52rem) {
+  .home-visit {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 40rem) {
+  .deck__stage {
+    aspect-ratio: 0.95;
+  }
+  .postcard__back {
+    padding: var(--space-4);
+    font-size: 0.92rem;
+  }
+  .postcard__title {
+    font-size: 1.35rem;
+  }
+}
