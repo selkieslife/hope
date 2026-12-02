@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 export interface CountryCard {
@@ -34,10 +34,32 @@ export interface CountryEntry {
  * stock claim. Content is passed in as plain data for the same reason as
  * PostcardDeck: no content-loader import in a client component.
  */
-export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
-  const [active, setActive] = useState(countries[0]?.slug ?? '');
+export function CountryExplorer({
+  countries,
+  initial,
+}: {
+  countries: CountryEntry[];
+  /** Selected on a fresh visit; a valid ?country= deep link wins over it. */
+  initial?: string;
+}) {
+  const fallback =
+    countries.find((c) => c.slug === initial)?.slug ?? countries[0]?.slug ?? '';
+  const [active, setActive] = useState(fallback);
   const country = countries.find((c) => c.slug === active) ?? countries[0];
   const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // A shared link such as /?country=italy opens on that country. Read after
+  // mount so the static HTML stays identical for everyone; unknown values are
+  // ignored rather than guessed at.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get('country');
+    if (asked && asked !== fallback && countries.some((c) => c.slug === asked)) {
+      setActive(asked);
+      const pill = scrollerRef.current?.querySelector<HTMLElement>(`[data-country="${asked}"]`);
+      pill?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const page = (dir: number) => {
     const el = scrollerRef.current;
@@ -63,6 +85,7 @@ export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
                 key={c.slug}
                 type="button"
                 aria-pressed={c.slug === active}
+                data-country={c.slug}
                 onClick={() => setActive(c.slug)}
               >
                 {c.slug === active ? <PinMark className="places-pin" /> : null}
@@ -83,13 +106,15 @@ export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
 
       {country ? (
         <div aria-live="polite">
-          <div className="postgrid">
+          <div className={`postgrid postgrid--n${Math.min(country.cards.length, 3)}`}>
             {country.cards.map((card, idx) => (
               <PostcardTile key={card.slug} card={card} place={country.name} tint={idx % 3} />
             ))}
           </div>
           <p className="meta">
-            <Link href="/menu">See {country.name} on the World Menu →</Link>
+            <Link href={`/menu/?view=country#${country.slug}`}>
+              See {country.name} on the World Menu →
+            </Link>
             {' · '}
             <Link href={`/world/${country.slug}`}>More about {country.name} →</Link>
           </p>
@@ -139,6 +164,9 @@ function PostcardTile({
           <h3>{card.name}</h3>
           <p>{card.hook}</p>
           {card.taste ? <p className="meta">{card.taste}</p> : null}
+          <Link className="reply__link" href={`/menu/${card.slug}`}>
+            See it on the menu →
+          </Link>
           <button type="button" onClick={() => setFlipped(false)}>
             ↶ Front
           </button>

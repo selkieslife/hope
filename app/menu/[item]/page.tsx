@@ -9,6 +9,7 @@ import {
   pairingsFor,
   primaryCountryForProduct,
   productBySlug,
+  productImage,
   storyFor,
 } from '@/lib/content';
 import { paragraphs } from '@/lib/frontmatter';
@@ -80,7 +81,7 @@ export default async function ItemPage({
         </Link>
 
         <div style={{ maxWidth: '26rem', marginBottom: '1.5rem' }}>
-          <Plate image={product.image} alt={product.imageAlt} wide />
+          <Plate {...productImage(product)} wide priority />
         </div>
 
         <p className="eyebrow">{primary ? primary.name : 'Ours'}</p>
@@ -95,17 +96,21 @@ export default async function ItemPage({
           <>
             <p className="lede">{story.hook}</p>
 
-            <section className="layer">
-              <p className="layer__label">How it tastes</p>
-              <p>{story.taste}</p>
-              {story.howToEat ? <p>{story.howToEat}</p> : null}
-            </section>
+            {story.taste ? (
+              <section className="layer">
+                <p className="layer__label">How it tastes</p>
+                <p>{story.taste}</p>
+                {story.howToEat ? <p>{story.howToEat}</p> : null}
+              </section>
+            ) : null}
 
             {/* Held back outside: this is the line a guest gets in the room. */}
-            <section className="layer only-cafe">
-              <p className="layer__label">From our kitchen</p>
-              <Prose paragraphs={paragraphs(story.fromOurKitchen)} />
-            </section>
+            {story.fromOurKitchen ? (
+              <section className="layer only-cafe">
+                <p className="layer__label">From our kitchen</p>
+                <Prose paragraphs={paragraphs(story.fromOurKitchen)} />
+              </section>
+            ) : null}
 
             <section className="layer">
               <p className="layer__label">The story</p>

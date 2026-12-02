@@ -64,6 +64,16 @@ export interface Product {
   /** Photo in /public/img/products. Empty string = not shot yet. */
   image: string;
   imageAlt: string;
+  /** CSS object-position for the standard photo, e.g. '50% 35%'. Optional. */
+  imagePosition?: string;
+  /**
+   * A separate photo for the home page postcard, only when one was supplied
+   * on purpose. Replacing `image` never touches this; without it the
+   * postcard uses `image`.
+   */
+  heroImage?: string;
+  heroImageAlt?: string;
+  heroImagePosition?: string;
   /** Can go into a corporate gift box. */
   giftBoxEligible: boolean;
   /**
@@ -225,6 +235,10 @@ export interface MenuRowItem {
   from: string;
   image: string;
   imageAlt: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageSrcSet?: string;
+  imagePosition?: string;
 }
 
 /* ------------------------------------------------------------------ */

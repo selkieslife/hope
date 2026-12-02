@@ -10,18 +10,54 @@ import type { MenuRowItem } from '@/lib/types';
  * pages resolve content and pass plain data down.
  */
 
-/** Stands in for a photograph until the real one is shot. */
+/**
+ * A product photograph, or a plain plate standing in until it is shot.
+ *
+ * Width and height come from content/image-manifest.json where known, so the
+ * browser reserves the space before the file arrives. Off-screen photos load
+ * lazily; pass `priority` for the one photo a page opens on.
+ */
 export function Plate({
+  src,
   image,
   alt,
+  width,
+  height,
+  srcSet,
+  position,
+  sizes,
   wide = false,
+  priority = false,
 }: {
+  src?: string;
+  /** Older name for `src`, kept so existing call sites read the same. */
   image?: string;
   alt?: string;
+  width?: number;
+  height?: number;
+  srcSet?: string;
+  position?: string;
+  sizes?: string;
   wide?: boolean;
+  priority?: boolean;
 }) {
   const className = wide ? 'plate plate--wide' : 'plate';
-  if (image) return <img className={className} src={image} alt={alt ?? ''} />;
+  const url = src ?? image;
+  if (url)
+    return (
+      <img
+        className={className}
+        src={url}
+        alt={alt ?? ''}
+        width={width}
+        height={height}
+        srcSet={srcSet}
+        sizes={srcSet ? sizes ?? (wide ? '(max-width: 30rem) 100vw, 26rem' : '5rem') : undefined}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        style={position ? { objectPosition: position } : undefined}
+      />
+    );
   return (
     <div className={className} aria-hidden="true">
       photo
@@ -38,7 +74,14 @@ export function MenuRow({ item }: { item: MenuRowItem }) {
   return (
     <li className="row">
       <Link href={`/menu/${item.slug}`}>
-        <Plate image={item.image} alt={item.imageAlt} />
+        <Plate
+          src={item.image}
+          alt={item.imageAlt}
+          width={item.imageWidth}
+          height={item.imageHeight}
+          srcSet={item.imageSrcSet}
+          position={item.imagePosition}
+        />
         <div>
           <div className="row__name">{item.name}</div>
           <p className="row__blurb">{item.line}</p>
