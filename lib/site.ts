@@ -37,7 +37,7 @@ export const site = {
 
   /** Aggregators live in Visit and the footer only -- never in the nav. */
   swiggy: '',
-  zomato: '',
+  zomato: 'https://link.zomato.com/xqzv/rshare?id=15522515030563f98',
 
   nav: [
     { href: '/menu', label: 'World Menu' },
