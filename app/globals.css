@@ -930,6 +930,10 @@ html:not([data-mode='cafe']) .only-cafe {
   margin-top: var(--space-5);
 }
 
+.places-scroll {
+  position: relative;
+}
+
 .places {
   display: flex;
   align-items: center;
@@ -940,6 +944,29 @@ html:not([data-mode='cafe']) .only-cafe {
 }
 .places::-webkit-scrollbar {
   display: none;
+}
+
+/* The row scrolls with its scrollbar hidden, so fade both edges to signal
+   there is more beyond what fits -- otherwise a full row reads as the
+   complete list. The fades are decorative and sit above the row, not the
+   select below it, so they never block clicks or keyboard focus. */
+.places-scroll::before,
+.places-scroll::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.5rem;
+  pointer-events: none;
+  z-index: 1;
+}
+.places-scroll::before {
+  left: 0;
+  background: linear-gradient(to right, var(--cream), transparent);
+}
+.places-scroll::after {
+  right: 0;
+  background: linear-gradient(to left, var(--cream), transparent);
 }
 
 .places button {
@@ -967,27 +994,39 @@ html:not([data-mode='cafe']) .only-cafe {
   color: var(--cream);
 }
 
+/* Shown at every width, not just mobile: the scrolling pill row above has no
+   visible scrollbar, so this "jump to a country" control is what guarantees
+   every size can see -- and reach -- the complete list, not just whatever
+   fits in the row at a glance. */
 .places-select {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.places-select select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--white);
+  font: inherit;
+  color: var(--ink);
 }
 
 @media (max-width: 40rem) {
   .places-select {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     margin: var(--space-3) 0 0;
-    font-size: 0.85rem;
-    color: var(--ink-soft);
   }
   .places-select select {
     display: block;
     width: 100%;
     margin-top: var(--space-2);
     padding: 0.65rem 0.9rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 8px;
-    background: var(--white);
-    font: inherit;
-    color: var(--ink);
   }
 }
 

@@ -33,20 +33,22 @@ export function CountryExplorer({ countries }: { countries: CountryEntry[] }) {
 
   return (
     <div className="atlas">
-      <div className="places" role="group" aria-label="Choose a country">
-        {countries.map((c) => (
-          <button
-            key={c.slug}
-            type="button"
-            aria-pressed={c.slug === active}
-            onClick={() => setActive(c.slug)}
-          >
-            {c.name}
-          </button>
-        ))}
+      <div className="places-scroll">
+        <div className="places" role="group" aria-label="Choose a country">
+          {countries.map((c) => (
+            <button
+              key={c.slug}
+              type="button"
+              aria-pressed={c.slug === active}
+              onClick={() => setActive(c.slug)}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
       </div>
       <label className="places-select">
-        All countries
+        Jump to a country ({countries.length} total)
         <select
           aria-label="All countries"
           value={active}
