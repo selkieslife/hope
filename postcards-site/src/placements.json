@@ -1,0 +1,20 @@
+{
+"_note": "Editable placements. Hero deck order, per-country featured cards (up to 3) and the coffee feature. Slugs must exist in catalogue.json; the build fails otherwise. Countries not listed here fall back to their first three catalogue items (signature first). Strawberry Fraisier is not in the current catalogue, so the deck has five cards.",
+"hero": [
+ {"slug":"japanese-cream-puff-vanilla","img":"0","title":"Japanese Cream Puff","story":"In Japan, French choux became shū kurīmu. Steam puffs the shell hollow in the oven. We fill that little pocket with vanilla pastry cream.","pair":"Iced Americano"},
+ {"slug":"rigo-jancsi","img":"2","title":"Rigó Jancsi","story":"A Hungarian cake named after a violinist. The cocoa sponge is thin enough to leave most of each forkful to the soft, dark chocolate mousse.","pair":"Espresso"},
+ {"slug":"tiramisu","img":"3","title":"Tiramisu","story":"Tiramisù means “pick me up”. In ours, coffee sinks into soft sponge beneath the mascarpone cream. Take the spoon all the way down.","pair":"Dark Hot Chocolate"},
+ {"slug":"dark-chocolate-babka-bread","img":"4","title":"Dark Chocolate Babka","story":"In the Jewish baking traditions of Poland and western Ukraine, dough is rolled around a filling. Pull our braid apart and follow the dark chocolate through the folds.","pair":"Cappuccino"},
+ {"slug":"solaris-rose","img":"5","title":"Solaris Rose","story":"A postcard from our own coffee bar. Pineapple brings a bright, tart edge to cold brew over ice. Look for the quieter note of rose as you sip.","pair":"Pan de Coco"}
+],
+"countries": {
+ "Italy": ["tiramisu","pesto-sando","hazelnut-bomboloni"],
+ "Japan": ["japanese-cream-puff-vanilla","tangzhong-bread","seven-seeds-bread-large"],
+ "France": ["french-cheesecake","biscoff-cheesecake"],
+ "Hungary": ["rigo-jancsi"],
+ "Poland": ["dark-chocolate-babka-bread"],
+ "India": ["solaris-rose","golden-hour-brew","kashmiri-kahwa"]
+},
+"countryOrder": ["Italy","Japan","France","Hungary","Poland","India"],
+"coffeeFeature": ["solaris-rose","golden-hour-brew"]
+}
