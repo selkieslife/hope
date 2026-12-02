@@ -102,7 +102,7 @@ export const products: Product[] = [
     diet: ['egg', 'gluten-free'],
     slug: 'fairy-bread-roll',
     name: 'Fairy Bread Roll',
-    blurb: 'A light chiffon cake roll with vanilla cream, rolled up and finished with sprinkles.',
+    blurb: 'An almond-flour chiffon cake roll with vanilla cream, rolled up and finished with sprinkles.',
     signature: true,
     craving: 'sweet',
     profile: ['light'],

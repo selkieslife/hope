@@ -6,7 +6,7 @@ sources:
   - https://en.wikipedia.org/wiki/Fairy_bread
   - https://www.atlasobscura.com/foods/fairy-bread-sprinkles
   - The Mercury (Hobart), 25 April 1929, via Trove / National Library of Australia
-  - Selkie's own recipe (product record, 3 Dec 2026)
+  - Selkie's own recipe (owner, 3 Dec 2026)
 approvedBy:
 approvedOn:
 ---
@@ -14,9 +14,9 @@ approvedOn:
 ## From our kitchen
 
 Ours is not bread. We kept the idea, a plain base with a joyful amount of
-sprinkles, and made it a chiffon cake roll filled with vanilla cream. It is
-gluten-free, which is unusual for a nostalgia treat and means a few more people
-at the table can share it.
+sprinkles, and made it an almond-flour chiffon cake roll filled with vanilla
+cream. Almond flour in place of wheat is unusual for a nostalgia treat and
+means a few more people at the table can share it.
 
 ## The story
 

@@ -1,15 +1,20 @@
 ---
 product: strawberry-fraisier
 hook: France’s strawberry cake, named after the strawberry plant itself.
-taste:
+taste: Layers of soft sponge, custard and cream, with fresh strawberries throughout.
 sources:
   - https://en.wikipedia.org/wiki/Fraisier
   - https://www.americastestkitchen.com/cooksillustrated/articles/8679-french-strawberry-cake
+  - Selkie's own recipe (owner, 3 Dec 2026)
 approvedBy:
 approvedOn:
 ---
 
 ## From our kitchen
+
+Ours is built the same way the classic is: sponge, fresh strawberries, custard
+and cream, layered rather than folded together, so each slice keeps the fruit
+and the cream as distinct layers.
 
 ## The story
 
