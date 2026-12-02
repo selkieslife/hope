@@ -102,11 +102,11 @@ export default function VisitPage() {
           </li>
           <li>
             <span>Opens</span>
-            <span className="tbd">Owner to confirm (around 10am)</span>
+            <span>8:30am, every day</span>
           </li>
           <li>
             <span>Closes</span>
-            <span className="tbd">Owner to confirm</span>
+            <span>Midnight Mon&ndash;Thu &middot; 1am Fri&ndash;Sun</span>
           </li>
           <li>
             <span>Parking</span>

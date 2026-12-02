@@ -106,7 +106,23 @@ export function BusinessSchema() {
       addressCountry: site.address.country,
     },
     sameAs: [site.instagram].filter(Boolean),
-    // openingHours is deliberately absent until the hours are confirmed.
+    // Matches the Google Business Profile listing as of 2 Dec 2026. Closing
+    // time is earlier than opening on Fri-Sun, which is schema.org's own
+    // convention for a close past midnight.
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+        opens: '08:30',
+        closes: '23:59',
+      },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Friday', 'Saturday', 'Sunday'],
+        opens: '08:30',
+        closes: '01:00',
+      },
+    ],
   };
 
   return (
