@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
-import { allProducts } from '@/lib/content';
+import { allProducts, productImage } from '@/lib/content';
 import { EnquiryCta } from '@/components/Enquiry';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
@@ -54,7 +54,7 @@ export default function EventsPage() {
           <ul className="cards">
             {supply.slice(0, 6).map((product) => (
               <li className="card" key={product.slug}>
-                <Plate image={product.image} alt={product.imageAlt} wide />
+                <Plate {...productImage(product)} wide />
                 <h3 style={{ marginTop: '0.75rem' }}>{product.name}</h3>
                 <p>{product.blurb}</p>
               </li>

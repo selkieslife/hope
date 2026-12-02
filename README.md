@@ -18,6 +18,9 @@ client-side precisely so this stays true.
 
     content/products.ts        the catalogue — mirrors the Supabase products table
     content/links.ts           product↔country links, pairings, the 12 tables, the QR registry
+    content/featured.ts        country order, home postcard sequence, curated country previews
+    content/image-manifest.json  photo sizes + responsive variants (written by tools/images)
+    tools/images/process.py    turns an owner photo into the web files; see its header
     content/stories/*.md       one story per signature item
     content/countries/*.md     one page per country
     lib/types.ts               the whole content model, commented

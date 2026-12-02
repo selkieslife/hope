@@ -97,10 +97,12 @@ export const products: Product[] = [
     posId: 'PP-0005',
     posName: 'Fairy Bread Roll',
     category: 'Desserts',
-    diet: ['veg', 'gluten-free'],
+    // Egg + gluten-free per the Supabase products row (3 Dec 2026); the site
+    // previously said veg. The Zomato listing also carries the non-veg/egg mark.
+    diet: ['egg', 'gluten-free'],
     slug: 'fairy-bread-roll',
     name: 'Fairy Bread Roll',
-    blurb: 'Hundreds and thousands all over a soft almond-flour roll.',
+    blurb: 'An almond-flour chiffon cake roll with vanilla cream, rolled up and finished with sprinkles.',
     signature: true,
     craving: 'sweet',
     profile: ['light'],
@@ -162,6 +164,29 @@ export const products: Product[] = [
     channels: ['outlet'],
     image: '',
     imageAlt: 'A slice of cheesecake topped with crushed biscuit crumb',
+    giftBoxEligible: false,
+    originCountry: 'france',
+  },
+  {
+    // Added to the menu 3 Dec 2026 (French Pastries, veg). Not yet in the
+    // Supabase products table or a PetPooja export: TBD-SFR is the same
+    // placeholder short code as the menu CSV and the seed SQL. Swap it for the
+    // real POS id at the next export. Not marked signature, matching the seed.
+    posId: 'TBD-SFR',
+    posName: 'Strawberry Fraisier',
+    category: 'Desserts',
+    diet: ['veg'],
+    slug: 'strawberry-fraisier',
+    name: 'Strawberry Fraisier',
+    blurb: 'France’s classic strawberry cake. Its name comes from fraisier, the strawberry plant.',
+    signature: false,
+    craving: 'sweet',
+    profile: ['fruity'],
+    availability: 'everyday',
+    channels: ['outlet'],
+    image: '',
+    // Written from the photograph once it is supplied.
+    imageAlt: '',
     giftBoxEligible: false,
     originCountry: 'france',
   },
@@ -787,14 +812,15 @@ export const products: Product[] = [
     diet: ['veg'],
     slug: 'rose-bloom',
     name: 'Rose Bloom',
-    blurb: 'Rose syrup and lychee over black tea, with chewy tapioca pearls.',
+    blurb: 'Floral rose with bursting litchi boba pearls.',
     signature: false,
     craving: 'drink',
     profile: ['fruity'],
     availability: 'everyday',
     channels: ['outlet'],
     image: '',
-    imageAlt: 'A pale pink iced tea with tapioca pearls at the bottom',
+    // Written from the photograph once it is supplied.
+    imageAlt: '',
     giftBoxEligible: false,
     originCountry: 'taiwan',
   },
