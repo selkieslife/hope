@@ -1,0 +1,3 @@
+enquiry_id,date_received,inquiry_type,received_via,known_source,source_evidence,customer_reported_source,website_reference,qualified_status,quote_amount_inr,status,confirmed_order_value_inr,lost_reason,last_updated
+ENQ-2026-0001,2026-12-04,custom_cake,whatsapp,website,website_reference_tag,instagram,web-cakes,qualified,,quoted,,,2026-12-05
+ENQ-2026-0002,2026-12-04,gifting,phone,unknown,none,google,,pending,,new,,,2026-12-04
