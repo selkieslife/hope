@@ -10,13 +10,24 @@ export interface Postcard {
   name: string;
   image: string;
   imageAlt: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageSrcSet?: string;
+  /** CSS object-position, when the photo needs a focal point. */
+  imagePosition?: string;
   /** Country name as a guest would say it; empty if the item has none. */
   from: string;
   fromSlug: string;
   /** POS category, for analytics context only. */
   category: string;
+  /** Text on the round stamp: the country, or "Made at Selkie's". */
+  stamp: string;
+  /** Optional second stamp line, e.g. "Thane" for our own creations. */
+  stampPlace?: string;
+  /** Eyebrow on the back: "From Japan" or "Made at Selkie's · Thane". */
+  originLine: string;
   hook: string;
-  taste: string;
+  taste?: string;
   howToEat?: string;
 }
 
@@ -43,6 +54,11 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
   const dir = useRef(0);
   const first = useRef(true);
 
+  const frontRef = useRef<HTMLButtonElement>(null);
+  const backTitleRef = useRef<HTMLHeadingElement>(null);
+  /** Set only when the visitor turns the card, so paging never steals focus. */
+  const moveFocus = useRef(false);
+
   const card = cards[i];
   const n = cards.length;
   const product = {
@@ -54,6 +70,17 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
     list_position: i + 1,
     source_section: 'home_postcard_deck' as const,
   };
+
+  const turn = (toBack: boolean) => {
+    moveFocus.current = true;
+    setFlipped(toBack);
+  };
+
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (flipped ? backTitleRef.current : frontRef.current)?.focus({ preventScroll: true });
+  }, [flipped]);
 
   const go = (step: number) => {
     dir.current = step;
@@ -101,7 +128,13 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
   };
 
   return (
-    <div className="deck" onKeyDown={onKeyDown}>
+    <div
+      className="deck"
+      onKeyDown={onKeyDown}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Postcards from the World Menu"
+    >
       <div
         className="deck__stage"
         onTouchStart={onTouchStart}
@@ -116,26 +149,44 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
           ref={cardRef}
           className={`postcard${flipped ? ' postcard--flipped' : ''}`}
           {...trackExposure('product_impression', product)}
+          role="group"
+          aria-roledescription="postcard"
+          aria-label={`${i + 1} of ${n}: ${card.name}`}
         >
           <button
+            ref={frontRef}
             type="button"
             className="postcard__front"
-            onClick={() => setFlipped(true)}
-            aria-label={`Read the story of ${card.name}`}
+            onClick={() => turn(true)}
+            aria-label={`Turn over: the story of ${card.name}, ${card.originLine}`}
             aria-hidden={flipped}
+            inert={flipped}
             tabIndex={flipped ? -1 : 0}
             style={flipped ? { pointerEvents: 'none' } : undefined}
             {...trackClick('product_open', { ...product, interaction_type: 'expand' })}
           >
-            <img src={card.image} alt={card.imageAlt} />
-            {card.from ? (
-              <span className="postcard__stamp" aria-hidden="true">
-                <span>{card.from}</span>
-                <b>
-                  {String(i + 1).padStart(2, '0')}/{String(n).padStart(2, '0')}
-                </b>
-              </span>
-            ) : null}
+            <img
+              key={card.image}
+              src={card.image}
+              alt={card.imageAlt}
+              width={card.imageWidth}
+              height={card.imageHeight}
+              srcSet={card.imageSrcSet}
+              sizes={card.imageSrcSet ? '(max-width: 32rem) 92vw, 30rem' : undefined}
+              // The first card is the page's largest paint; the rest load
+              // only when turned to, one at a time.
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              decoding="async"
+              style={card.imagePosition ? { objectPosition: card.imagePosition } : undefined}
+            />
+            <span className="postcard__stamp" aria-hidden="true">
+              <span>{card.stamp}</span>
+              {card.stampPlace ? <span className="postcard__stamp-place">{card.stampPlace}</span> : null}
+              <b>
+                {String(i + 1).padStart(2, '0')}/{String(n).padStart(2, '0')}
+              </b>
+            </span>
             <span className="postcard__caption">
               <span className="postcard__name">{card.name}</span>
               <span className="postcard__cue">Turn over ↶</span>
@@ -145,12 +196,15 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
           <div
             className="postcard__back"
             aria-hidden={!flipped}
+            inert={!flipped}
             style={!flipped ? { pointerEvents: 'none' } : undefined}
           >
-            <p className="eyebrow">{card.from ? `From ${card.from}` : 'Postcard'}</p>
-            <h2 className="postcard__title">{card.name}</h2>
+            <p className="eyebrow">{card.originLine}</p>
+            <h2 className="postcard__title" ref={backTitleRef} tabIndex={-1}>
+              {card.name}
+            </h2>
             <p>{card.hook}</p>
-            <p className="meta">{card.taste}</p>
+            {card.taste ? <p className="meta">{card.taste}</p> : null}
             {card.howToEat ? <p className="meta">{card.howToEat}</p> : null}
             <div className="postcard__links">
               <Link
@@ -169,7 +223,7 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
             <button
               type="button"
               className="postcard__flip"
-              onClick={() => setFlipped(false)}
+              onClick={() => turn(false)}
               tabIndex={flipped ? 0 : -1}
             >
               ↶ See front

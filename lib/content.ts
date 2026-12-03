@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import productData from '@/content/products';
 import { pairings, qrCodes, tables } from '@/content/links';
+import { countryOrder, homeCountryPreviews, maxPreviewCards } from '@/content/featured';
+import imageManifest from '@/content/image-manifest.json';
 import { asList, asString, parseFrontmatter, splitSections } from './frontmatter';
 import type {
   Country,
@@ -158,8 +160,27 @@ export function allCountries(): Country[] {
     });
   }
 
-  countryCache = out.sort((a, b) => a.name.localeCompare(b.name));
+  countryCache = sortCountries(out);
   return countryCache;
+}
+
+/**
+ * Editorial order from content/featured.ts first; any country with content
+ * that the list doesn't name follows, alphabetically, so it is never dropped.
+ */
+export function sortCountries(list: Country[]): Country[] {
+  const rank = (slug: Slug) => {
+    const i = countryOrder.indexOf(slug);
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  return list
+    .slice()
+    .sort((a, b) => rank(a.slug) - rank(b.slug) || a.name.localeCompare(b.name));
+}
+
+/** Countries with content that the editorial order does not name. */
+export function unrankedCountries(): Country[] {
+  return allCountries().filter((c) => !countryOrder.includes(c.slug));
 }
 
 export function countryBySlug(slug: Slug): Country | undefined {
@@ -190,6 +211,91 @@ export function productsForCountry(slug: Slug): Product[] {
   return allProducts().filter((p) => p.originCountry === slug);
 }
 
+/**
+ * The products a country previews on the home page.
+ *
+ * Curated where content/featured.ts says so; a curated slug that is missing
+ * from the catalogue or belongs to another country is skipped (and reported
+ * at build time) rather than swapped for something else. Never padded.
+ */
+export function homePreviewFor(slug: Slug): Product[] {
+  const curated = homeCountryPreviews[slug];
+  if (curated) {
+    const out: Product[] = [];
+    for (const productSlug of curated) {
+      const product = productBySlug(productSlug);
+      if (!product || product.originCountry !== slug) {
+        console.warn(
+          `[featured] home preview for ${slug}: "${productSlug}" is not an active ${slug} product; skipped`,
+        );
+        continue;
+      }
+      out.push(product);
+    }
+    return out.slice(0, maxPreviewCards);
+  }
+  return productsForCountry(slug)
+    .slice()
+    .sort((a, b) => Number(b.signature) - Number(a.signature))
+    .slice(0, maxPreviewCards);
+}
+
+/* ------------------------------------------------------------------ */
+/* Images                                                              */
+/* ------------------------------------------------------------------ */
+
+interface ManifestEntry {
+  width: number;
+  height: number;
+  variants?: { src: string; width: number }[];
+}
+
+const manifest = imageManifest as Record<string, ManifestEntry>;
+
+/** Intrinsic size and responsive variants for an image, where known. */
+export interface ImageProps {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  srcSet?: string;
+  position?: string;
+}
+
+export function imageProps(src: string, alt: string, position?: string): ImageProps {
+  const entry = src ? manifest[src] : undefined;
+  return {
+    src,
+    alt,
+    width: entry?.width,
+    height: entry?.height,
+    srcSet: entry?.variants?.length
+      ? entry.variants.map((v) => `${v.src} ${v.width}w`).join(', ')
+      : undefined,
+    position,
+  };
+}
+
+/** The product's standard photograph, used everywhere except the hero deck. */
+export function productImage(product: Product): ImageProps {
+  return imageProps(product.image, product.imageAlt, product.imagePosition);
+}
+
+/**
+ * The hero postcard image: a dedicated hero photo where one has been
+ * supplied, otherwise the standard product photo.
+ */
+export function heroImage(product: Product): ImageProps {
+  if (product.heroImage) {
+    return imageProps(
+      product.heroImage,
+      product.heroImageAlt || product.imageAlt,
+      product.heroImagePosition,
+    );
+  }
+  return imageProps(product.image, product.imageAlt, product.heroImagePosition ?? product.imagePosition);
+}
+
 export function pairingsFor(slug: Slug): { product: Product; reason: string }[] {
   return pairings
     .filter((p) => p.from === slug)
@@ -212,6 +318,7 @@ export function pairingsFor(slug: Slug): { product: Product; reason: string }[] 
 export function toRow(product: Product): MenuRowItem {
   const story = storyFor(product.slug);
   const country = primaryCountryForProduct(product.slug);
+  const img = productImage(product);
   return {
     slug: product.slug,
     name: product.name,
@@ -219,6 +326,10 @@ export function toRow(product: Product): MenuRowItem {
     from: country?.name ?? '',
     image: product.image,
     imageAlt: product.imageAlt,
+    imageWidth: img.width,
+    imageHeight: img.height,
+    imageSrcSet: img.srcSet,
+    imagePosition: img.position,
     category: product.category,
     countrySlug: country?.slug ?? '',
   };
