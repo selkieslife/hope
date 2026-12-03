@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { site } from '@/lib/site';
+import { trackClick } from '@/lib/analytics/attrs';
+import { ConsentReopen } from './analytics/ConsentReopen';
 
 export function Masthead() {
   return (
@@ -32,7 +34,17 @@ export function StickyBar() {
       <nav className="sticky only-outside" aria-label="Quick actions">
         <Link href="/visit">Find us upstairs</Link>
         <Link href="/menu">World Menu</Link>
-        <a href={`https://wa.me/${site.whatsapp}`}>WhatsApp</a>
+        <a
+          href={`https://wa.me/${site.whatsapp}`}
+          {...trackClick('contact_click', {
+            contact_method: 'whatsapp',
+            inquiry_type: 'general',
+            cta_id: 'sticky_whatsapp',
+            source_section: 'sticky_bar',
+          })}
+        >
+          WhatsApp
+        </a>
       </nav>
       <nav className="sticky only-cafe" aria-label="Quick actions">
         <Link href="/menu?view=craving">What to order</Link>
@@ -60,11 +72,41 @@ export function Footer() {
         <div>
           <strong>Get in touch</strong>
           <p className="meta" style={{ marginTop: '0.5rem' }}>
-            <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
+            <a
+              href={`tel:${site.phone}`}
+              {...trackClick('contact_click', {
+                contact_method: 'phone',
+                inquiry_type: 'general',
+                cta_id: 'footer_phone',
+                source_section: 'footer',
+              })}
+            >
+              {site.phoneDisplay}
+            </a>
             <br />
-            <a href={`https://wa.me/${site.whatsapp}`}>WhatsApp</a>
+            <a
+              href={`https://wa.me/${site.whatsapp}`}
+              {...trackClick('contact_click', {
+                contact_method: 'whatsapp',
+                inquiry_type: 'general',
+                cta_id: 'footer_whatsapp',
+                source_section: 'footer',
+              })}
+            >
+              WhatsApp
+            </a>
             <br />
-            <a href={site.instagram}>Instagram</a>
+            <a
+              href={site.instagram}
+              {...trackClick('social_click', {
+                platform: 'instagram',
+                cta_id: 'footer_instagram',
+                source_section: 'footer',
+              })}
+            >
+              Instagram
+            </a>
+            <ConsentReopen />
           </p>
         </div>
         <div>
@@ -73,9 +115,33 @@ export function Footer() {
               the footfall channel and wiring delivery into it converts walk-in
               intent into break-even orders. */}
           <p className="meta" style={{ marginTop: '0.5rem' }}>
-            {site.swiggy ? <a href={site.swiggy}>Swiggy</a> : null}
+            {site.swiggy ? (
+              <a
+                href={site.swiggy}
+                {...trackClick('partner_click', {
+                  platform: 'swiggy',
+                  action_type: 'order_delivery',
+                  cta_id: 'footer_swiggy',
+                  source_section: 'footer',
+                })}
+              >
+                Swiggy
+              </a>
+            ) : null}
             <br />
-            {site.zomato ? <a href={site.zomato}>Zomato</a> : null}
+            {site.zomato ? (
+              <a
+                href={site.zomato}
+                {...trackClick('partner_click', {
+                  platform: 'zomato',
+                  action_type: 'order_delivery',
+                  cta_id: 'footer_zomato',
+                  source_section: 'footer',
+                })}
+              >
+                Zomato
+              </a>
+            ) : null}
           </p>
         </div>
       </div>

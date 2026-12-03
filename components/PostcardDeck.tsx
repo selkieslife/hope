@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { trackClick, trackExposure } from '@/lib/analytics/attrs';
+import { categoryValue, countryValue } from '@/lib/analytics/schema';
 
 export interface Postcard {
   slug: string;
@@ -16,6 +18,8 @@ export interface Postcard {
   /** Country name as a guest would say it; empty if the item has none. */
   from: string;
   fromSlug: string;
+  /** POS category, for analytics context only. */
+  category: string;
   /** Text on the round stamp: the country, or "Made at Selkie's". */
   stamp: string;
   /** Optional second stamp line, e.g. "Thane" for our own creations. */
@@ -57,6 +61,15 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
 
   const card = cards[i];
   const n = cards.length;
+  const product = {
+    product_id: card.slug,
+    product_name: card.name,
+    product_country: countryValue(card.fromSlug),
+    category: categoryValue(card.category),
+    list_id: 'home_postcard_deck' as const,
+    list_position: i + 1,
+    source_section: 'home_postcard_deck' as const,
+  };
 
   const turn = (toBack: boolean) => {
     moveFocus.current = true;
@@ -129,9 +142,13 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
       >
         <span className="deck__sheet deck__sheet--a" aria-hidden="true" />
         <span className="deck__sheet deck__sheet--b" aria-hidden="true" />
+        {/* Keyed by product so a swap is a new element: an impression
+            belongs to the card that was actually on screen. */}
         <div
+          key={card.slug}
           ref={cardRef}
           className={`postcard${flipped ? ' postcard--flipped' : ''}`}
+          {...trackExposure('product_impression', product)}
           role="group"
           aria-roledescription="postcard"
           aria-label={`${i + 1} of ${n}: ${card.name}`}
@@ -146,6 +163,7 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
             inert={flipped}
             tabIndex={flipped ? -1 : 0}
             style={flipped ? { pointerEvents: 'none' } : undefined}
+            {...trackClick('product_open', { ...product, interaction_type: 'expand' })}
           >
             <img
               key={card.image}
@@ -189,7 +207,11 @@ export function PostcardDeck({ cards }: { cards: Postcard[] }) {
             {card.taste ? <p className="meta">{card.taste}</p> : null}
             {card.howToEat ? <p className="meta">{card.howToEat}</p> : null}
             <div className="postcard__links">
-              <Link href={`/menu/${card.slug}`} tabIndex={flipped ? 0 : -1}>
+              <Link
+                href={`/menu/${card.slug}`}
+                tabIndex={flipped ? 0 : -1}
+                {...trackClick('product_open', { ...product, interaction_type: 'detail_page' })}
+              >
                 See it on the menu
               </Link>
               {card.fromSlug ? (

@@ -1,5 +1,6 @@
 import { site } from '@/lib/site';
 import { TodayHours } from './TodayHours';
+import { trackClick, trackExposure } from '@/lib/analytics/attrs';
 
 const dayShort: Record<string, string> = {
   Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu',
@@ -20,7 +21,7 @@ export function VisitBlock({ heading = 'Visit Selkie’s', headingLevel = 2 }: {
 }) {
   const H = headingLevel === 1 ? 'h1' : 'h2';
   return (
-    <div className="visit-block">
+    <div className="visit-block" {...trackExposure('section_view', { section_id: 'cafe_visit' })}>
       <div className="visit-block__map">
         <iframe
           src={site.mapEmbed}
@@ -59,13 +60,38 @@ export function VisitBlock({ heading = 'Visit Selkie’s', headingLevel = 2 }: {
         </div>
 
         <div className="actions">
-          <a className="btn btn--primary" href={site.maps}>
+          <a
+            className="btn btn--primary"
+            href={site.maps}
+            {...trackClick('directions_click', {
+              cta_id: 'visit_block_directions',
+              source_section: 'visit_block',
+            })}
+          >
             Get directions
           </a>
-          <a className="btn" href={`tel:${site.phone}`}>
+          <a
+            className="btn"
+            href={`tel:${site.phone}`}
+            {...trackClick('contact_click', {
+              contact_method: 'phone',
+              inquiry_type: 'general',
+              cta_id: 'visit_block_phone',
+              source_section: 'visit_block',
+            })}
+          >
             Call {site.phoneDisplay}
           </a>
-          <a className="btn" href={`https://wa.me/${site.whatsapp}`}>
+          <a
+            className="btn"
+            href={`https://wa.me/${site.whatsapp}`}
+            {...trackClick('contact_click', {
+              contact_method: 'whatsapp',
+              inquiry_type: 'general',
+              cta_id: 'visit_block_whatsapp',
+              source_section: 'visit_block',
+            })}
+          >
             WhatsApp
           </a>
         </div>
