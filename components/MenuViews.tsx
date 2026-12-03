@@ -4,6 +4,25 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { CravingProfile, MenuRowItem } from '@/lib/types';
 import { MenuRows } from './Bits';
+import { trackClick } from '@/lib/analytics/attrs';
+import { categoryValue, type FilterValue } from '@/lib/analytics/schema';
+
+/**
+ * A filter button fires menu_filter_select only when it changes something:
+ * the already-selected option carries no tracking attribute.
+ */
+function filterAttrs(
+  type: 'menu_view' | 'taste_profile',
+  value: FilterValue,
+  selected: boolean,
+) {
+  if (selected) return {};
+  return trackClick('menu_filter_select', {
+    filter_type: type,
+    filter_value: value,
+    source_section: type === 'menu_view' ? 'menu_view_toggle' : 'menu_taste_filter',
+  });
+}
 
 export interface CountryGroup {
   slug: string;
@@ -76,6 +95,7 @@ export function MenuViews({
           type="button"
           aria-pressed={view === 'country'}
           onClick={() => setView('country')}
+          {...filterAttrs('menu_view', 'country', view === 'country')}
         >
           By country
         </button>
@@ -83,6 +103,7 @@ export function MenuViews({
           type="button"
           aria-pressed={view === 'craving'}
           onClick={() => setView('craving')}
+          {...filterAttrs('menu_view', 'craving', view === 'craving')}
         >
           By craving
         </button>
@@ -108,11 +129,23 @@ function CountryView({
     <div>
       {others.length ? (
         <nav className="views" aria-label="Jump to" style={{ flexWrap: 'wrap' }}>
-          {others.map((group) => (
-            <a key={group.key} href={`#${group.key}`}>
-              {group.label}
-            </a>
-          ))}
+          {others.map((group) => {
+            const category = categoryValue(group.label);
+            return (
+              <a
+                key={group.key}
+                href={`#${group.key}`}
+                {...(category
+                  ? trackClick('category_select', {
+                      category,
+                      source_section: 'menu_jump_links',
+                    })
+                  : {})}
+              >
+                {group.label}
+              </a>
+            );
+          })}
         </nav>
       ) : null}
       {countries.map((country) => (
@@ -125,14 +158,17 @@ function CountryView({
           <p className="lede" style={{ fontSize: '1rem' }}>
             {country.hook}
           </p>
-          <MenuRows items={country.items} />
+          <MenuRows
+            items={country.items}
+            list={{ id: 'menu_by_country', section: 'menu_by_country' }}
+          />
         </section>
       ))}
       {others.map((group) =>
         group.items.length ? (
           <section className="craving-group" id={group.key} key={group.key}>
             <h2>{group.label}</h2>
-            <MenuRows items={group.items} />
+            <MenuRows items={group.items} list={{ id: 'menu_other', section: 'menu_other' }} />
           </section>
         ) : null,
       )}
@@ -172,6 +208,7 @@ function CravingView({
             type="button"
             aria-pressed={profile === p.key}
             onClick={() => onProfile(p.key)}
+            {...filterAttrs('taste_profile', p.key as FilterValue, profile === p.key)}
           >
             {p.label}
           </button>
@@ -189,7 +226,7 @@ function CravingView({
         return (
           <section className="craving-group" key={group.key}>
             <h2>{group.label}</h2>
-            <MenuRows items={items} />
+            <MenuRows items={items} list={{ id: 'menu_by_craving', section: 'menu_by_craving' }} />
           </section>
         );
       })}

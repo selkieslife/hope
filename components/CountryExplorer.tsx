@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { trackClick, trackExposure } from '@/lib/analytics/attrs';
+import { categoryValue, countryValue } from '@/lib/analytics/schema';
 
 export interface CountryCard {
   slug: string;
@@ -19,18 +21,18 @@ export interface CountryEntry {
 
 /**
  * "Where to next?": a scrollable row of country names, flanked by a pair of
- * round prev/next buttons that page the row -- the explicit, discoverable
+ * round prev/next buttons that page the row — the explicit, discoverable
  * affordance for "there are more of these" that a hidden scrollbar alone
  * doesn't give. Below it, up to three postcards for whichever country is
  * selected.
  *
- * Picking a country stamps it -- right there in the row, on the pill itself:
+ * Picking a country stamps it — right there in the row, on the pill itself:
  * a rotated ink ring and a small pin mark, not a separate badge off to the
  * side. Only the one you chose gets it, never a row of stamps for all of
  * them (that would be noise, not a gesture).
  *
  * Each postcard is a small flip, not a navigation: front is place, category
- * and name; back is the story's hook and taste. Facts only -- no price, no
+ * and name; back is the story's hook and taste. Facts only — no price, no
  * stock claim. Content is passed in as plain data for the same reason as
  * PostcardDeck: no content-loader import in a client component.
  */
@@ -87,6 +89,13 @@ export function CountryExplorer({
                 aria-pressed={c.slug === active}
                 data-country={c.slug}
                 onClick={() => setActive(c.slug)}
+                {...(c.slug === active
+                  ? {}
+                  : trackClick('country_select', {
+                      selected_country: countryValue(c.slug)!,
+                      previous_country: countryValue(active),
+                      source_section: 'home_country_explorer',
+                    }))}
               >
                 {c.slug === active ? <PinMark className="places-pin" /> : null}
                 {c.name}
@@ -108,7 +117,14 @@ export function CountryExplorer({
         <div aria-live="polite">
           <div className={`postgrid postgrid--n${Math.min(country.cards.length, 3)}`}>
             {country.cards.map((card, idx) => (
-              <PostcardTile key={card.slug} card={card} place={country.name} tint={idx % 3} />
+              <PostcardTile
+                key={card.slug}
+                card={card}
+                place={country.name}
+                countrySlug={country.slug}
+                position={idx + 1}
+                tint={idx % 3}
+              />
             ))}
           </div>
           <p className="meta">
@@ -147,15 +163,28 @@ const tints = ['ground-pink', 'ground-blue', 'ground-grey'];
 function PostcardTile({
   card,
   place,
+  countrySlug,
+  position,
   tint,
 }: {
   card: CountryCard;
   place: string;
+  countrySlug: string;
+  position: number;
   tint: number;
 }) {
   const [flipped, setFlipped] = useState(false);
+  const product = {
+    product_id: card.slug,
+    product_name: card.name,
+    product_country: countryValue(countrySlug),
+    category: categoryValue(card.category),
+    list_id: 'home_country_explorer' as const,
+    list_position: position,
+    source_section: 'home_country_explorer' as const,
+  };
   return (
-    <article className="postal">
+    <article className="postal" {...trackExposure('product_impression', product)}>
       {flipped ? (
         <div className="reply">
           <p className="eyebrow">
@@ -177,6 +206,7 @@ function PostcardTile({
           className={`mail ${tints[tint]}`}
           aria-expanded={false}
           onClick={() => setFlipped(true)}
+          {...trackClick('product_open', { ...product, interaction_type: 'expand' })}
         >
           <p className="eyebrow">
             {place} &middot; {card.category}

@@ -12,5 +12,5 @@ export const metadata: Metadata = { robots: { index: false, follow: true } };
  * what to order rather than browsing the world.
  */
 export default function MenuQr() {
-  return <QrLanding to="/menu/?view=craving" label="The World Menu" />;
+  return <QrLanding to="/menu/?view=craving" label="The World Menu" placement="menu" />;
 }

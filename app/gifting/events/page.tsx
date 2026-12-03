@@ -4,6 +4,8 @@ import { allProducts, productImage } from '@/lib/content';
 import { EnquiryCta } from '@/components/Enquiry';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
+import { trackExposure } from '@/lib/analytics/attrs';
+import { categoryValue, countryValue } from '@/lib/analytics/schema';
 
 export const metadata: Metadata = pageMeta({
   title: "Wedding & Event Desserts in Thane | Selkie's Bakery",
@@ -41,6 +43,8 @@ export default function EventsPage() {
           label="Discuss an event order"
           message="Hi Selkie’s, I’d like to discuss desserts for an event."
           source="web-gifting-events"
+          inquiryType="event_supply"
+          placement="event_supply_hero"
         />
       </section>
 
@@ -52,8 +56,20 @@ export default function EventsPage() {
             usually build a mix of two or three desserts and one bread.
           </p>
           <ul className="cards">
-            {supply.slice(0, 6).map((product) => (
-              <li className="card" key={product.slug}>
+            {supply.slice(0, 6).map((product, i) => (
+              <li
+                className="card"
+                key={product.slug}
+                {...trackExposure('product_impression', {
+                  product_id: product.slug,
+                  product_name: product.name,
+                  product_country: countryValue(product.originCountry),
+                  category: categoryValue(product.category),
+                  list_id: 'event_supply_range',
+                  list_position: i + 1,
+                  source_section: 'event_supply_range',
+                })}
+              >
                 <Plate {...productImage(product)} wide />
                 <h3 style={{ marginTop: '0.75rem' }}>{product.name}</h3>
                 <p>{product.blurb}</p>
@@ -84,6 +100,8 @@ export default function EventsPage() {
             label="Message us on WhatsApp"
             message="Hi Selkie’s, I’d like to discuss desserts for an event."
             source="web-gifting-events-foot"
+            inquiryType="event_supply"
+            placement="event_supply_footer"
           />
         </div>
       </section>
