@@ -3,11 +3,13 @@ import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import {
   countriesOnMenu,
+  heroImage,
+  homePreviewFor,
   primaryCountryForProduct,
   productBySlug,
-  productsForCountry,
   storyFor,
 } from '@/lib/content';
+import { defaultHomeCountry, heroSequence, madeHereLabel } from '@/content/featured';
 import { site } from '@/lib/site';
 import { PostcardDeck, type Postcard } from '@/components/PostcardDeck';
 import { VisitBlock } from '@/components/VisitBlock';
@@ -22,61 +24,75 @@ export const metadata: Metadata = pageMeta({
 });
 
 /**
- * Home. The deck is the first thing seen: one postcard per signature item that
- * has a photograph. Add a slug here once its photo is in /public/img/products.
+ * Home. The deck is the first thing seen, in the order set by `heroSequence`
+ * in content/featured.ts. A card joins the deck only once its product has a
+ * photograph and a story, so nothing half-made goes live; the build log says
+ * which are waiting.
  */
-const deckSlugs = [
-  'japanese-cream-puff',
-  'rigo-jancsi',
-  'tiramisu',
-  'dark-chocolate-babka',
-];
-
 function buildDeck(): Postcard[] {
   const cards: Postcard[] = [];
-  for (const slug of deckSlugs) {
+  const waiting: string[] = [];
+  for (const slug of heroSequence) {
     const product = productBySlug(slug);
     const story = storyFor(slug);
-    if (!product || !product.image || !story) continue;
+    const img = product ? heroImage(product) : undefined;
+    if (!product || !img?.src || !img.alt || !story) {
+      waiting.push(
+        `${slug} (${[
+          !product && 'no product record',
+          product && !img?.src && 'no photo',
+          product && img?.src && !img.alt && 'no alt text',
+          !story && 'no story',
+        ]
+          .filter(Boolean)
+          .join(', ')})`,
+      );
+      continue;
+    }
     const country = primaryCountryForProduct(slug);
     cards.push({
       slug,
       name: product.name,
-      image: product.image,
-      imageAlt: product.imageAlt,
+      image: img.src,
+      imageAlt: img.alt,
+      imageWidth: img.width,
+      imageHeight: img.height,
+      imageSrcSet: img.srcSet,
+      imagePosition: img.position,
       from: country?.name ?? '',
       fromSlug: country?.slug ?? '',
       category: product.category,
+      // Selkie's own creations carry an honest origin, never a borrowed one.
+      stamp: country ? country.name : madeHereLabel.stamp,
+      stampPlace: country ? undefined : madeHereLabel.place,
+      originLine: country ? `From ${country.name}` : madeHereLabel.full,
       hook: story.hook,
       taste: story.taste,
       howToEat: story.howToEat,
     });
   }
+  if (waiting.length) {
+    console.warn(`[featured] hero postcards waiting: ${waiting.join('; ')}`);
+  }
   return cards;
 }
 
-/** Up to three products per country, signature first. */
+/** Each country's home preview, in the editorial country order. */
 function buildExplorer(): CountryEntry[] {
-  return countriesOnMenu().map((country) => {
-    const items = productsForCountry(country.slug)
-      .slice()
-      .sort((a, b) => Number(b.signature) - Number(a.signature))
-      .slice(0, 3);
-    return {
-      slug: country.slug,
-      name: country.name,
-      cards: items.map((product) => {
-        const story = storyFor(product.slug);
-        return {
-          slug: product.slug,
-          name: product.name,
-          category: product.category,
-          hook: story?.hook ?? product.blurb,
-          taste: story?.taste,
-        };
-      }),
-    };
-  });
+  return countriesOnMenu().map((country) => ({
+    slug: country.slug,
+    name: country.name,
+    cards: homePreviewFor(country.slug).map((product) => {
+      const story = storyFor(product.slug);
+      return {
+        slug: product.slug,
+        name: product.name,
+        category: product.category,
+        hook: story?.hook ?? product.blurb,
+        taste: story?.taste || undefined,
+      };
+    }),
+  }));
 }
 
 export default function Home() {
@@ -115,7 +131,7 @@ export default function Home() {
           story, and what we bake from it.
         </p>
         {explorerCountries.length ? (
-          <CountryExplorer countries={explorerCountries} />
+          <CountryExplorer countries={explorerCountries} initial={defaultHomeCountry} />
         ) : null}
       </section>
 

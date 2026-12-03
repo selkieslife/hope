@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
-import { allProducts } from '@/lib/content';
+import { allProducts, productImage } from '@/lib/content';
 import { EnquiryCta } from '@/components/Enquiry';
 import { GiftingTabs } from '@/components/GiftingTabs';
 import { Plate } from '@/components/Bits';
@@ -67,7 +67,7 @@ export default function CorporateGiftingPage() {
                   source_section: 'gifting_corporate_range',
                 })}
               >
-                <Plate image={product.image} alt={product.imageAlt} wide />
+                <Plate {...productImage(product)} wide />
                 <h3 style={{ marginTop: '0.75rem' }}>{product.name}</h3>
                 <p>{product.blurb}</p>
               </li>
