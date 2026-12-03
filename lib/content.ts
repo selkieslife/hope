@@ -330,6 +330,8 @@ export function toRow(product: Product): MenuRowItem {
     imageHeight: img.height,
     imageSrcSet: img.srcSet,
     imagePosition: img.position,
+    category: product.category,
+    countrySlug: country?.slug ?? '',
   };
 }
 
