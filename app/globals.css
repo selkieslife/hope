@@ -314,6 +314,14 @@ img {
   border-radius: 10px;
 }
 
+/* A real photo in a plate: fill the plate's shape and crop, never stretch.
+   width/height attributes only reserve space; the plate sets the shape. */
+img.plate {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
 /* ---------------------------------------------------------------- */
 /* Cards                                                             */
 /* ---------------------------------------------------------------- */
@@ -777,6 +785,19 @@ html:not([data-mode='cafe']) .only-cafe {
   letter-spacing: 0.02em;
 }
 
+/* Second stamp line, for our own creations ("Made at Selkie's" / "Thane"). */
+.postcard__stamp-place {
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+
+/* Focus lands on the back's title when a card is turned; the title is a
+   landmark for the reader, not a control, so no ring is drawn on it. */
+.postcard__title:focus {
+  outline: none;
+}
+
 .postcard__caption {
   display: flex;
   align-items: baseline;
@@ -1093,6 +1114,31 @@ html:not([data-mode='cafe']) .only-cafe {
   .postgrid {
     grid-template-columns: 1fr;
   }
+}
+
+/* One- and two-product countries stay compact and deliberate rather than
+   leaving empty columns beside them. */
+.postgrid--n1 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 22rem;
+}
+.postgrid--n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 46rem;
+}
+@media (max-width: 34rem) {
+  .postgrid--n2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reply .reply__link {
+  font-size: 0.9rem;
+}
+
+/* Country sections on the World Menu are link targets from the home page. */
+.country-group {
+  scroll-margin-top: var(--space-7);
 }
 
 .postal {

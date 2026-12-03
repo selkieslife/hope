@@ -71,6 +71,13 @@ export function MenuViews({
   const [profile, setProfile] = useState<string>('all');
 
   useEffect(() => {
+    // A link to one country's section (/menu/?view=country#japan) must land
+    // on the country view, whichever door the visitor came through.
+    const hash = window.location.hash.slice(1);
+    if (hash && countries.some((c) => c.slug === hash)) {
+      setView('country');
+      return;
+    }
     const asked = new URLSearchParams(window.location.search).get('view');
     if (asked === 'craving' || asked === 'country') {
       setView(asked);
@@ -142,7 +149,7 @@ function CountryView({
         </nav>
       ) : null}
       {countries.map((country) => (
-        <section className="craving-group" key={country.slug}>
+        <section className="craving-group country-group" id={country.slug} key={country.slug}>
           <h2>
             <Link href={`/world/${country.slug}`} style={{ textDecoration: 'none' }}>
               {country.name}
