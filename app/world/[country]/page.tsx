@@ -12,6 +12,8 @@ import {
 import { paragraphs } from '@/lib/frontmatter';
 import { MenuRows, Prose, Sources } from '@/components/Bits';
 import { TableAnchor } from '@/components/TableAnchor';
+import { trackExposure } from '@/lib/analytics/attrs';
+import { countryValue } from '@/lib/analytics/schema';
 
 export function generateStaticParams() {
   return allCountries().map((c) => ({ country: c.slug }));
@@ -91,7 +93,10 @@ export default async function CountryPage({
           <section className="section ground-white">
             <div className="wrap">
               <h2>From {country.name}</h2>
-              <MenuRows items={toRows(origin)} />
+              <MenuRows
+                items={toRows(origin)}
+                list={{ id: 'country_products', section: 'country_products' }}
+              />
             </div>
           </section>
         ) : null}
@@ -119,7 +124,13 @@ export default async function CountryPage({
         ) : null}
 
         <section className="section wrap">
-          <div className="tease only-outside">
+          <div
+            className="tease only-outside"
+            {...trackExposure('section_view', {
+              section_id: 'visit_tease',
+              product_country: countryValue(country.slug),
+            })}
+          >
             <p>
               Every table in the cafe is a country. Scan the one you sit at and
               it opens the page for wherever you have landed that day.

@@ -43,6 +43,8 @@ export default function CakesPage() {
           label="Check my date on WhatsApp"
           message={cakeBrief}
           source="web-cakes"
+          inquiryType="custom_cake"
+          placement="cakes_hero"
           note="We reply on WhatsApp, usually the same day."
         />
       </section>
@@ -122,6 +124,8 @@ export default function CakesPage() {
             label="Message us about a cake"
             message={cakeBrief}
             source="web-cakes-foot"
+            inquiryType="custom_cake"
+            placement="cakes_footer"
           />
         </div>
       </section>
