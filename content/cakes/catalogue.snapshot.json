@@ -1,0 +1,19 @@
+{
+  "env": "production",
+  "revision": 5,
+  "generated_at": "2026-12-05T12:05:00Z",
+  "hero": null,
+  "commissions": [],
+  "flavours": [
+    { "slug": "chocolate", "name": "Chocolate", "egg": "eggless", "wholewheat": "unknown", "celebration": false },
+    { "slug": "premium-chocolate", "name": "Premium chocolate", "egg": "eggless", "wholewheat": "unknown", "celebration": false },
+    { "slug": "vanilla-cream", "name": "Vanilla cream", "egg": "eggless", "wholewheat": "unknown", "celebration": false },
+    { "slug": "fresh-fruit-vanilla", "name": "Fresh strawberry or blueberry with vanilla", "egg": "eggless", "wholewheat": "unknown", "celebration": false },
+    { "slug": "tiramisu", "name": "Tiramisu", "egg": "eggless", "wholewheat": "unknown", "celebration": true, "cafe_product": "tiramisu" }
+  ],
+  "vocab": {
+    "roles": ["whole", "slice", "closeup", "event_table", "first_cut_video"],
+    "formats": ["single_tier", "tiered", "volcano_reveal"],
+    "occasions": ["birthday", "childrens", "anniversary", "wedding_engagement", "office", "celebration"]
+  }
+}

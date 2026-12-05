@@ -63,6 +63,9 @@ export const SOURCE_SECTIONS = [
   'product_pairings',
   'cakes_hero',
   'cakes_footer',
+  'cakes_portfolio',
+  'cakes_flavours',
+  'cakes_details',
   'gifting_corporate_hero',
   'gifting_corporate_footer',
   'gifting_corporate_range',
@@ -150,6 +153,13 @@ export const CTA_IDS = [
   'cakes_hero_phone',
   'cakes_footer_whatsapp',
   'cakes_footer_phone',
+  // /cakes/: one id per kind of cake enquiry; which cake or flavour rides in
+  // cake_id / flavour_id (stable anchors, never names)
+  'cakes_design_whatsapp',
+  'cakes_flavour_whatsapp',
+  'cakes_events_whatsapp',
+  'cakes_details_phone',
+  'sticky_cakes_whatsapp',
   'gifting_corporate_hero_whatsapp',
   'gifting_corporate_hero_phone',
   'gifting_corporate_footer_whatsapp',
@@ -211,6 +221,10 @@ export const PARAMS = {
 
   // product context
   product_id: { kind: 'pattern', re: SLUG, max: 64 },
+  // A published cake's permanent anchor on /cakes/ (survives title changes).
+  cake_id: { kind: 'pattern', re: SLUG, max: 64 },
+  // A cake flavour's permanent slug on /cakes/.
+  flavour_id: { kind: 'pattern', re: SLUG, max: 64 },
   product_name: { kind: 'text', max: 80 },
   product_country: { kind: 'pattern', re: SNAKE, max: 40 },
   category: { kind: 'enum', values: CATEGORIES },
@@ -310,7 +324,7 @@ export const EVENTS = {
     layer: 'intent',
     trigger: 'click',
     required: ['contact_method', 'inquiry_type', 'cta_id', 'source_section'],
-    optional: ['product_id'],
+    optional: ['product_id', 'cake_id', 'flavour_id'],
     keyEvent: true,
   },
   directions_click: {

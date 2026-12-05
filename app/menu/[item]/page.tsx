@@ -16,6 +16,7 @@ import { paragraphs } from '@/lib/frontmatter';
 import { Plate, Prose, Sources } from '@/components/Bits';
 import { trackExposure, trackProductCard } from '@/lib/analytics/attrs';
 import { categoryValue, countryValue } from '@/lib/analytics/schema';
+import { loadCakeCatalogue } from '@/lib/cakes';
 
 export function generateStaticParams() {
   return allProducts().map((p) => ({ item: p.slug }));
@@ -74,6 +75,11 @@ export default async function ItemPage({
   const story = storyFor(item);
   const primary = primaryCountryForProduct(item);
   const pairs = pairingsFor(item);
+  // Reciprocal link to /cakes/, only where the owner has approved this dish
+  // as a whole celebration cake (Cake Desk flavour, celebration-eligible).
+  const celebration = (await loadCakeCatalogue()).flavours.find(
+    (f) => f.celebration && f.cafe_product === item,
+  );
   const productCtx = {
     product_id: product.slug,
     product_country: countryValue(product.originCountry),
@@ -97,6 +103,12 @@ export default async function ItemPage({
           At Selkie&rsquo;s, 1st floor, The Walk, Hiranandani Estate, Thane
           West &middot; <Link href="/visit">How to find us</Link>
         </p>
+        {celebration ? (
+          <p className="meta">
+            Also made as a whole celebration cake.{' '}
+            <Link href={`/cakes/#flavour-${celebration.slug}`}>Plan a {celebration.name.toLowerCase()} cake →</Link>
+          </p>
+        ) : null}
 
         {story ? (
           <>

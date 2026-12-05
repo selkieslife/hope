@@ -1333,3 +1333,401 @@ html:not([data-mode='cafe']) .only-cafe {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ------------------------------------------------------------------ */
+/* Custom cakes (/cakes/)                                               */
+/* Reuses the home hero's grounds, type, postcard and seal; the real    */
+/* cake supplies the colour.                                           */
+/* ------------------------------------------------------------------ */
+
+.ground-cream {
+  background: var(--cream);
+}
+
+[data-cake-catalogue] :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+[data-cake-catalogue] [id] {
+  scroll-margin-top: var(--space-6);
+}
+
+.cake-preview-banner {
+  margin: 0;
+  max-width: none;
+  padding: var(--space-3) var(--space-5);
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.cake-hero__grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+@media (min-width: 52rem) {
+  /* About 45% copy, 55% picture, as on the home hero. */
+  .cake-hero__grid {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  }
+}
+
+.cake-hero__note {
+  margin-top: var(--space-4);
+}
+
+.cake-hero__card {
+  position: relative;
+  margin: 0 auto;
+  width: min(100%, 27rem);
+  aspect-ratio: 4 / 5;
+  perspective: 1600px;
+}
+
+.cake-hero__card .deck__sheet--b {
+  transform: rotate(-3deg);
+}
+
+.cake-postcard {
+  transform: rotate(2.5deg);
+}
+
+.cake-postcard.postcard--flipped {
+  transform: rotate(-1deg) rotateY(180deg);
+}
+
+.cake-postcard__face {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+}
+
+.cake-postcard__img {
+  width: 100%;
+  height: 0;
+  flex: 1 1 0;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--warm-grey);
+}
+
+.cake-postcard__back {
+  overflow: hidden;
+  padding: 0.6rem;
+}
+
+.cake-postcard__img--back {
+  flex: 1.3;
+}
+
+.cake-postcard__text {
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  overflow: auto;
+}
+
+.cake-postcard__text p {
+  margin-bottom: var(--space-2);
+}
+
+.cake-seal {
+  width: 4.6rem;
+  right: 1.2rem;
+  top: 1.2rem;
+  font-size: 0.5rem;
+}
+
+.cake-seal b {
+  font-size: 0.56rem;
+}
+
+.cake-flip {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.cake-hero__card--text {
+  aspect-ratio: auto;
+}
+
+.cake-hero__card--text .deck__sheet--b {
+  position: absolute;
+  inset: 0;
+}
+
+.cake-note {
+  position: relative;
+  background: var(--white);
+  border-radius: 6px;
+  box-shadow: 0 14px 26px -12px rgba(22, 49, 76, 0.4);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  transform: rotate(1.5deg);
+}
+
+.cake-note ul {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.cake-note li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px dashed var(--rule-strong);
+  padding-right: 5rem;
+}
+
+.cake-note li:last-child {
+  border-bottom: 0;
+}
+
+.cake-note .cake-seal {
+  top: 1rem;
+  right: 1rem;
+}
+
+/* Portfolio */
+
+.cake-portfolio {
+  background: var(--white);
+}
+
+.cake-grid {
+  list-style: none;
+  padding: 0;
+}
+
+.cake-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  border-radius: 8px;
+  padding: 0.6rem;
+}
+
+.cake-card:target {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.cake-card__frame {
+  background: var(--white);
+  padding: 0.5rem;
+  border-radius: 4px;
+  box-shadow: 0 10px 22px -14px rgba(22, 49, 76, 0.45);
+}
+
+.cake-card__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 2px;
+  background: var(--warm-grey);
+}
+
+.cake-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: var(--space-4) var(--space-2) var(--space-2);
+}
+
+.cake-card__body h3 {
+  margin-bottom: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.cake-card__body h3:focus {
+  outline: none;
+}
+
+.cake-card__flavour {
+  margin-bottom: var(--space-2);
+}
+
+.cake-card__detail {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.cake-card__actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: baseline;
+  padding-top: var(--space-2);
+}
+
+.cake-card__ask,
+.cake-menu__ask {
+  font-weight: 500;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cake-card__reveal {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  min-height: 44px;
+}
+
+.cake-filters {
+  flex-wrap: wrap;
+  margin-top: var(--space-5);
+}
+
+.cake-clip {
+  width: min(92vw, 40rem);
+  border: 0;
+  border-radius: 8px;
+  padding: var(--space-4);
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.cake-clip::backdrop {
+  background: rgba(22, 49, 76, 0.7);
+}
+
+.cake-clip video {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  background: #000;
+  border-radius: 4px;
+}
+
+.cake-clip p {
+  margin-top: var(--space-3);
+}
+
+/* Flavours: a ruled menu card */
+
+.cake-flavours {
+  border-top: 1px solid var(--rule);
+}
+
+.cake-menu {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-strong);
+  max-width: 52rem;
+}
+
+.cake-menu__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-5);
+  align-items: center;
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cake-menu__row:has(.cake-menu__crop) {
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+}
+
+.cake-menu__crop img {
+  height: 4.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.cake-menu__text h3 {
+  margin-bottom: var(--space-1);
+}
+
+.cake-menu__text h3:focus {
+  outline: none;
+}
+
+.cake-menu__text p {
+  margin-bottom: var(--space-1);
+}
+
+.cake-menu__row:target {
+  background: var(--white);
+  box-shadow: -0.75rem 0 0 var(--white), 0.75rem 0 0 var(--white);
+}
+
+@media (max-width: 40rem) {
+  .cake-menu__row,
+  .cake-menu__row:has(.cake-menu__crop) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cake-menu__crop {
+    display: none;
+  }
+}
+
+/* Good to know: simple disclosure rows on the facts list */
+
+.cake-facts li {
+  display: block;
+  padding: 0;
+}
+
+.cake-facts summary {
+  cursor: pointer;
+  padding: var(--space-3) 0;
+  min-height: 44px;
+  list-style-position: outside;
+}
+
+.cake-facts details p {
+  margin: 0 0 var(--space-4);
+  color: var(--ink-soft);
+}
+
+.cake-contact {
+  margin-top: var(--space-5);
+}
+
+.cake-contact__number {
+  user-select: all;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cake-catalogue] .postcard {
+    transition: none;
+  }
+}
+
+/* The cake bar's labels are longer; give it a fixed, known height so the
+   consent prompt and the page padding clear it. */
+body:has(.sticky--cakes) {
+  --sticky-h: 4.25rem;
+}
+
+.sticky--cakes a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sticky-h);
+  padding: var(--space-2) var(--space-2);
+  line-height: 1.25;
+}
+
+@media (max-width: 52rem) {
+  .cake-hero {
+    padding-top: var(--space-6);
+  }
+  .cake-hero__grid {
+    gap: var(--space-6);
+  }
+}

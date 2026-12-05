@@ -17,7 +17,7 @@ GA4 can only tell you that someone **tapped** WhatsApp or Call. This register re
 | `known_source` | **only what you can prove** | `website` (reference tag present), `qr`, `instagram`, `google`, `referral`, `repeat_customer`, `unknown` |
 | `source_evidence` | how you know `known_source` | `website_reference_tag`, `reel_code`, `ad_code`, `staff_observed`, `none` |
 | `customer_reported_source` | what the customer **said** ("saw you on Insta"), kept separate from proof | same list as `known_source`, or blank |
-| `website_reference` | the tag at the end of the WhatsApp message, copied exactly | `web-cakes`, `web-cakes-foot`, `web-gifting-corporate`, `web-gifting-corporate-foot`, `web-gifting-events`, `web-gifting-events-foot`, or blank |
+| `website_reference` | the tag at the end of the WhatsApp message, copied exactly | `web-cakes`, `web-cakes-foot`, `web-cakes-bar`, `web-cake-design`, `web-cake-flavour`, `web-cakes-events`, `web-gifting-corporate`, `web-gifting-corporate-foot`, `web-gifting-events`, `web-gifting-events-foot`, or blank |
 | `qualified_status` | is this a real, doable order? | `pending`, `qualified`, `not_qualified` |
 | `quote_amount_inr` | the quote you sent | number, or blank |
 | `status` | where it stands now | `new`, `qualified`, `quoted`, `won`, `lost`, `pending` |
