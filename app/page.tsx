@@ -153,7 +153,7 @@ export default function Home() {
             <Link href="/cakes">
               <h3>Custom cakes</h3>
             </Link>
-            <p>Tell us the occasion and we will quote you.</p>
+            <p>See cakes we’ve made, or plan one of your own.</p>
           </li>
           <li className="card">
             <Link href="/gifting/corporate">

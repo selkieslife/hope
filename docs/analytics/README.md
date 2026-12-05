@@ -123,7 +123,7 @@ Every push also resets every other known key to `undefined`, so GTM's merged dat
 | `product_impression` | Card qualifies continuously for 1000 ms while the tab is visible (§4.1). | product_id, list_id, list_position, source_section | product_name, product_country, category | once per product_id + list_id per page view |
 | `product_open` | Deliberate open: card flip (`expand`) or link to the dish page (`detail_page`). The resulting page view is a `page_view`, not a second open. Direct landings on a dish page are **not** opens. | product_id, interaction_type, source_section | product context, list_id, list_position | per activation |
 | `section_view` | Section qualifies continuously for 1000 ms (§4.1). Allowlist: `country_explorer`, `cafe_visit`, `home_services`, `product_story`, `kitchen_story`, `visit_tease`. | section_id | product_id, product_country (page context) | once per section_id per page view |
-| `contact_click` | Activation of a WhatsApp (`wa.me`) or `tel:` link. | contact_method, inquiry_type, cta_id, source_section | product_id | per activation |
+| `contact_click` | Activation of a WhatsApp (`wa.me`) or `tel:` link. | contact_method, inquiry_type, cta_id, source_section | product_id, cake_id, flavour_id | per activation |
 | `directions_click` | Activation of the Google Maps place link ("Get directions"). | cta_id, source_section | — | per activation |
 | `partner_click` | Activation of a Swiggy or Zomato link. | platform, action_type, cta_id, source_section | product_id | per activation |
 | `social_click` | Activation of the Instagram link (diagnostic). | platform, cta_id, source_section | — | per activation |
@@ -371,3 +371,19 @@ Visitors who accepted keep a `selkies.consent.v1` entry in localStorage. It does
 | Dashboards | spec (reporting.md) | ✗ | ✓ build after data | |
 | Real-device / in-app browser checks | | ✗ | ✓ manual | |
 | `generate_lead`, `story_open`, District, menu download, private booking | | | | ✓ (no such journey) |
+
+## /cakes/ (added 5 Dec 2026)
+
+One `contact_click` per activation; the cta_id says which kind of cake enquiry, never the wording.
+
+| cta_id | Where | Extra parameter | WhatsApp tag |
+|---|---|---|---|
+| `cakes_hero_whatsapp` | Hero, “Check my date on WhatsApp” | — | `web-cakes` |
+| `cakes_design_whatsapp` | A portfolio card, “Ask about this cake ↗” | `cake_id` (the cake’s permanent anchor) | `web-cake-design` |
+| `cakes_flavour_whatsapp` | A flavour row, “Plan a cake with this flavour ↗” | `flavour_id` (flavour slug) | `web-cake-flavour` |
+| `cakes_events_whatsapp` | Good to know, offices and events | — | `web-cakes-events` |
+| `cakes_details_phone` | Good to know, “Call now” | — | — |
+| `cakes_footer_whatsapp` | Closing, “Tell us who it’s for.” | — | `web-cakes-foot` |
+| `sticky_cakes_whatsapp` | The cake route’s bottom bar | — | `web-cakes-bar` |
+
+`cake_id` and `flavour_id` are stable slugs (a title change does not change them). No message text, name or number is ever sent. A click records intent only: not a sent message, not a booking.

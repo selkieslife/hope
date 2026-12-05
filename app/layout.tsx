@@ -5,6 +5,7 @@ import { modeBootstrapScript } from '@/lib/mode';
 import { consentBootstrapScript } from '@/lib/analytics/consent';
 import { AnalyticsRoot } from '@/components/analytics/AnalyticsRoot';
 import { site } from '@/lib/site';
+import { StickyGate } from '@/components/StickyGate';
 import { defaultOgImage } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -47,7 +48,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Masthead />
         <main>{children}</main>
         <Footer />
-        <StickyBar />
+        <StickyGate>
+          <StickyBar />
+        </StickyGate>
         <AnalyticsRoot />
       </body>
     </html>

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selkie's Cake Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Karla:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm order desk for the people who make the cakes; plain words, exact states.
+   IDEA: the pastry studio's dispatch ledger - photos come in on the left, leave as postcards on the right.
+   PICTURE: the working desk itself - drop zone, draft postcards, the live card preview.
+   COLOUR and TYPE: Selkie's cream ground, blush for drafts, navy ink; Fraunces headings, Karla text.
+   LAYOUT: status strip, tabs, one working column that splits into editor + preview above 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f2e7,#14202c);--card:light-dark(#ffffff,#1c2b3a);--ink:light-dark(#16314c,#eef2f6);--soft:light-dark(#46617b,#a9bccd);
+--pink:light-dark(#f2dade,#4a2f38);--blue:light-dark(#dde8f1,#24384c);--rule:light-dark(#d9d1c2,#33465a);--ok:light-dark(#21643f,#7fd1a2);--warn:light-dark(#8a5a00,#f0c36b);--bad:light-dark(#a3242f,#ff8f99);--stage:light-dark(#fff1c2,#4a3d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:18px max(4vw,16px) 12px;border-bottom:1px solid var(--rule);display:grid;gap:10px}
+.top h1{font-size:clamp(26px,4vw,36px)}
+.top .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;color:var(--soft)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--soft);margin-right:6px;vertical-align:1px}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.env{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden}
+.env button{border:0;background:none;padding:6px 14px;min-height:36px;cursor:pointer}
+.env button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stagebar{display:none;background:repeating-linear-gradient(135deg,var(--stage) 0 14px,transparent 14px 28px);border-bottom:1px solid var(--warn);padding:8px max(4vw,16px);font-weight:600}
+body.staging .stagebar{display:block}
+.prodbar{background:var(--ink);color:var(--bg);padding:6px max(4vw,16px);font-size:14px}
+body.staging .prodbar{display:none}
+.tabs{display:flex;gap:4px;padding:10px max(4vw,16px) 0;overflow-x:auto;border-bottom:1px solid var(--rule)}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--soft);border-bottom:2px solid transparent;flex:none;min-height:44px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink);font-weight:600}
+main{padding:20px max(4vw,16px) 80px;max-width:1240px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.muted{color:var(--soft)}.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.linkish{border:0;background:none;padding:4px 2px;text-decoration:underline;cursor:pointer;color:var(--soft);min-height:32px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;font-size:16px;padding:9px 11px;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.notice{border-left:4px solid var(--warn);background:var(--card);padding:12px 14px;border-radius:6px;margin:12px 0}
+.notice.bad{border-color:var(--bad)}.notice.ok{border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);border-radius:999px;padding:4px 12px;background:var(--card);cursor:pointer;min-height:34px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.state{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--blue)}
+.state.published{background:var(--ok);color:var(--bg)}.state.failed{background:var(--bad);color:var(--bg)}.state.release_pending{background:var(--warn);color:var(--bg)}.state.draft{background:var(--pink)}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);display:none;z-index:9}
+</style>
+
+<header class="top">
+  <h1>Selkie’s Cake Desk</h1>
+  <div class="row">
+    <span id="conn"><span class="dot"></span>Connecting to the cake catalogue…</span>
+    <span class="env" role="group" aria-label="Environment">
+      <button type="button" data-env="production" aria-pressed="true">Production</button>
+      <button type="button" data-env="staging" aria-pressed="false">Staging</button>
+    </span>
+  </div>
+  <div class="row small" id="facts">Site: selkies.in/cakes/ · Store: selkies-atelier-data (Supabase) · Last sync: — · Public revision: —</div>
+</header>
+<div class="prodbar">Production: “Publish” changes what visitors see on <a href="https://www.selkies.in/cakes/" style="color:inherit">selkies.in/cakes/</a>.</div>
+<div class="stagebar">Staging: test fixtures only. Nothing here reaches visitors. <a id="previewLink" href="#" style="color:inherit">Open the staging preview of /cakes/</a></div>
+<nav class="tabs" aria-label="Desk sections">
+  <a href="#add">Add photos</a><a href="#cakes">Cakes</a><a href="#flavours">Flavours</a><a href="#settings">Settings & help</a>
+</nav>
+
+<main>
+<style>
+.drop{border:2px dashed var(--soft);border-radius:14px;padding:26px 18px;text-align:center;background:var(--card);cursor:pointer}
+.drop.over{background:var(--pink);border-color:var(--ink)}
+.drop h2{font-size:24px;margin-bottom:6px}
+.addgrid{display:grid;gap:18px}
+@media(min-width:900px){.addgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.files{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.file{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px}
+.file img,.thumb{width:64px;height:64px;object-fit:cover;border-radius:6px;background:var(--blue)}
+.bar{height:6px;background:var(--blue);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ink);width:0}
+.groups{display:grid;gap:16px;margin-top:16px}
+.group{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px;display:grid;gap:12px}
+@media(min-width:900px){.group{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.ghead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.items{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;border-top:1px solid var(--rule);padding-top:8px}
+.item .thumb{width:72px;height:72px;cursor:crosshair}
+.item .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.flag{font-size:13px;color:var(--warn)}
+.preview{display:grid;gap:12px;align-content:start}
+.pcard{background:#f8f2e7;color:#16314c;border-radius:8px;padding:8px;max-width:260px}
+.pcard .frame{background:#fff;padding:6px;border-radius:4px}
+.pcard img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#ded8cd}
+.pcard h3{font-size:17px;margin:8px 4px 4px}.pcard p{margin:0 4px 4px;font-size:14px}
+.pcard .ask{font-weight:600;text-decoration:underline;font-size:14px;margin:6px 4px}
+.mobilecrop{width:120px;aspect-ratio:9/16;border:6px solid #16314c;border-radius:16px;overflow:hidden;background:#ded8cd}
+.mobilecrop img{width:100%;height:100%;object-fit:cover;display:block}
+.status-line{font-size:14px}
+</style>
+<section class="view" id="v-add" aria-labelledby="add-h">
+  <h2 id="add-h" class="sr-only" style="position:absolute;left:-9999px">Add photos</h2>
+  <div id="resume"></div>
+  <div class="addgrid">
+    <div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="drop-help">
+        <h2>Drop cake photos or clips here</h2>
+        <p class="muted" id="drop-help">or click to choose files · JPEG, PNG, WebP (HEIC where this browser can read it) · MP4 or WebM clips up to 23 MB</p>
+        <input type="file" id="picker" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/webm,video/quicktime,.mov" hidden>
+      </div>
+      <details style="margin-top:10px"><summary class="small">Import an image link instead</summary>
+        <label for="importUrl">Public https:// link to a JPEG, PNG or WebP</label>
+        <div style="display:flex;gap:8px"><input type="url" id="importUrl" placeholder="https://…"><button class="btn sm" id="importBtn" type="button">Import</button></div>
+        <p class="small muted">The link is fetched by the server into Selkie’s own storage; the original link is never used on the site.</p>
+      </details>
+      <ul class="files" id="files"></ul>
+    </div>
+    <div>
+      <label for="note">Note for this batch (optional)</label>
+      <textarea id="note" placeholder="First two are the same cake: whole and close-up. Third is another order. Both birthdays. First cake is eggless chocolate. Add both to the gallery."></textarea>
+      <label for="target">Where should these go?</label>
+      <select id="target"><option value="">New cakes (suggest groups)</option></select>
+      <div class="chips" style="margin-top:12px">
+        <button class="btn" id="suggestBtn" type="button" disabled>Suggest groups & tags</button>
+        <button class="btn" id="newGroupBtn" type="button">Add an empty group</button>
+      </div>
+      <p class="small muted" id="suggestNote">Suggestions use the photos and your note. Ingredients, eggless status, allergens, names and locations are never guessed from a picture.</p>
+    </div>
+  </div>
+  <div class="groups" id="groups"></div>
+  <div id="batchActions" style="display:none;margin-top:16px" class="card">
+    <div class="chips">
+      <button class="btn" id="saveDraftBtn" type="button">Save draft</button>
+      <button class="btn primary" id="publishBtn" type="button">Publish to selkies.in</button>
+    </div>
+    <div id="batchStatus" class="status-line" style="margin-top:10px" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.cakes{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}
+.crow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px}
+.crow .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.crow h3{font-size:19px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+<section class="view" id="v-cakes" aria-labelledby="cakes-h">
+  <div class="toolbar">
+    <h2 id="cakes-h" style="font-size:26px;margin-right:auto">Cakes</h2>
+    <button class="btn sm" type="button" id="reloadBtn">Reload</button>
+    <button class="btn sm" type="button" id="missingBtn">Which published cakes have no verified flavour?</button>
+  </div>
+  <div id="heroBox" class="card" style="margin-top:12px"></div>
+  <div id="missingBox"></div>
+  <ul class="cakes" id="cakeList"></ul>
+  <div id="editor"></div>
+</section>
+
+<section class="view" id="v-flavours" aria-labelledby="fl-h">
+  <h2 id="fl-h" style="font-size:26px">Flavours</h2>
+  <p class="muted">Write layers in eating order, the way a pastry chef would explain a slice: the sponge, what sits between the layers, what changes the texture. Leave anything unconfirmed empty. Only approved flavours appear on /cakes/.</p>
+  <div id="flavourList" style="display:grid;gap:12px"></div>
+</section>
+
+<section class="view" id="v-settings" aria-labelledby="st-h">
+  <h2 id="st-h" style="font-size:26px">Settings & help</h2>
+  <div class="card" style="margin-top:12px">
+    <h3 style="font-size:19px">Automatic publishing</h3>
+    <p class="small">Off by default. When on, a batch with no open questions and no review flags is published as soon as it is saved. Pinned and featured cakes are never moved by it.</p>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="autoPub"> Publish unambiguous gallery additions automatically</label>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="font-size:19px">How this desk works</h3>
+    <ul class="small">
+      <li>Photos are resized and re-encoded in this browser before upload, which removes location and camera metadata. Originals never leave this device; a 2400 px master is kept privately for later re-crops.</li>
+      <li>Everything is stored in the Selkie’s warehouse (Supabase <b>selkies-atelier-data</b>): records in the private <code>cake_desk</code> schema, files in the private <code>cake-media</code> bucket, published copies in the public <code>cakes</code> bucket.</li>
+      <li>The desk talks to it through your own Supabase connector in Claude; no key is stored in this page.</li>
+      <li>“Published” is shown only after the public page, its catalogue and every photo were checked from outside. Until then a cake is “Release pending”.</li>
+      <li>From any Claude chat in the Selkie’s project: “Open Cake Desk. I have four new photos.” Claude can sort, tag, publish and undo by conversation; photos themselves are added here.</li>
+    </ul>
+  </div>
+  <div class="card" style="margin-top:12px" id="selftestCard">
+    <h3 style="font-size:19px">Self-test (staging only)</h3>
+    <p class="small">Runs the whole path with three generated pictures labelled TEST FIXTURE: upload, duplicate retry, an unsupported file, grouping, a revision conflict, publish to staging, the public check, a photo replacement, undo, and clean-up. Production is never touched.</p>
+    <button class="btn sm" id="selfTestBtn" type="button">Run self-test in staging</button>
+    <ol id="selfTestOut" class="small"></ol>
+  </div>
+</section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const PROJECT = 'suxjcdqlkxiswsgqwzwg';
+const SERVER = 'Supabase';
+const CHUNK = 600000;
+const S = {
+  mcp: null, sample: null, env: 'production', connected: false, status: null, list: null,
+  thumbs: {}, files: [], groups: [], batch: null, busy: false,
+};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const store = { get(k, d) { try { const v = localStorage.getItem('cakedesk.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('cakedesk.' + k, JSON.stringify(v)); } catch {} } };
+function toast(msg, ms = 4200) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), ms); }
+const OCC = { birthday: 'Birthday', childrens: 'Children’s', anniversary: 'Anniversary', wedding_engagement: 'Wedding / engagement', office: 'Office', celebration: 'Celebration' };
+const FMT = { single_tier: 'Single tier', tiered: 'Tiered', volcano_reveal: 'Volcano / reveal' };
+const ROLE = { whole: 'Whole cake', slice: 'Slice (inside)', closeup: 'Close-up', event_table: 'Event table', first_cut_video: 'First-cut clip' };
+const STATE = { draft: 'Draft saved', release_pending: 'Release pending', published: 'Published', failed: 'Failed', archived: 'Archived' };
+
+/* ------------------------------------------------------------ data layer */
+function parseSql(res) {
+  let p = res && 'payload' in res ? res.payload : res;
+  let s = typeof p === 'string' ? p : (p && typeof p.result === 'string') ? p.result
+        : (res && res.content && res.content[0] && res.content[0].text) || JSON.stringify(p);
+  const m = /<untrusted-data-[^>]+>\s*(\[[\s\S]*\])\s*<\/untrusted-data-/.exec(s);
+  const rows = JSON.parse(m ? m[1] : s);
+  const row = Array.isArray(rows) ? rows[0] : rows;
+  return row && 'r' in row ? row.r : row;
+}
+async function api(op, args = {}) {
+  if (!S.mcp) throw { code: 'not_connected', message: 'The Supabase connector is not available in this view.' };
+  const json = JSON.stringify(args);
+  let tag = 'cd' + Math.random().toString(36).slice(2, 8);
+  while (json.includes('$' + tag + '$')) tag += 'x';
+  const q = `select cake_desk.api('${op.replace(/[^a-z_]/g, '')}', $${tag}$${json}$${tag}$::jsonb) as r`;
+  let res;
+  try { res = await S.mcp.callTool(SERVER, 'execute_sql', { project_id: PROJECT, query: q }, { cache: false }); }
+  catch (e) { throw connErr(e); }
+  const r = parseSql(res);
+  if (!r || r.ok === false) throw (r && r.error) || { code: 'error', message: 'Unexpected reply' };
+  return r;
+}
+function connErr(e) {
+  const c = e && e.code;
+  const copy = {
+    needs_reauth: 'Your Supabase connector needs reconnecting: claude.ai → Settings → Connectors → Supabase.',
+    server_not_connected: 'Add the Supabase connector in claude.ai → Settings → Connectors, signed in to the Selkie’s account, then reload this desk.',
+    selection_required: 'Choose which Supabase connector this desk should use when Claude asks, then reload.',
+    not_in_manifest: 'Supabase is turned off for this desk. Allow it when the desk asks, or in the artifact’s permissions.',
+    approval_required: 'Approve the Supabase request when Claude asks, then try again.',
+    blocked_by_policy: 'Your organisation’s policy blocks this connector for you.',
+    server_unavailable: 'Supabase did not answer. Wait a moment and try again; check the item’s state before repeating a publish.',
+    response_too_large: 'The reply was too large for the desk. Try fewer items at once.',
+  };
+  return { code: c || 'error', message: copy[c] || (e && e.message) || 'Connector error', retryable: !!(e && e.retryable) };
+}
+function setConn(ok, text) {
+  S.connected = ok;
+  $('#conn').innerHTML = `<span class="dot ${ok ? 'ok' : 'bad'}"></span>${esc(text)}`;
+  document.querySelectorAll('[data-needs-conn]').forEach((b) => (b.disabled = !ok));
+}
+
+async function refreshStatus() {
+  const st = await api('status', { env: S.env });
+  S.status = st;
+  const last = st.last_published ? `${st.last_published.title} (${new Date(st.last_published.at).toLocaleString()})` : 'none yet';
+  $('#facts').textContent = `Site: selkies.in/cakes/ · Store: ${st.connection.project} · Last sync: ${new Date(st.connection.checked_at).toLocaleTimeString()} · Public catalogue revision ${st.catalogue_revision} · Latest publish: ${last}`;
+  setConn(true, `Connected · ${S.env === 'production' ? 'PRODUCTION' : 'STAGING'}`);
+  const pl = $('#previewLink');
+  if (st.preview_url && /^https:\/\//.test(st.preview_url)) pl.href = st.preview_url;
+  $('#autoPub').checked = st.auto_publish === true;
+}
+async function refreshList() {
+  S.list = await api('list', { env: S.env });
+  renderTarget(); renderCakes(); renderFlavours(); renderResume();
+  loadThumbs([...S.list.commissions.flatMap((c) => c.media.map((m) => m.id))]);
+}
+async function loadThumbs(ids) {
+  const need = ids.filter((id) => !S.thumbs[id]);
+  for (let i = 0; i < need.length; i += 15) {
+    try {
+      const r = await api('thumbs', { ids: need.slice(i, i + 15) });
+      for (const [id, b64] of Object.entries(r.thumbs || {})) if (/^[A-Za-z0-9+/=\s]+$/.test(b64)) S.thumbs[id] = 'data:image/webp;base64,' + b64.replace(/\s+/g, '');
+    } catch { break; }
+  }
+  document.querySelectorAll('img[data-thumb]').forEach((im) => { const u = S.thumbs[im.dataset.thumb]; if (u) im.src = u; });
+}
+
+/* --------------------------------------------------------- image making */
+async function sha256(buf) { const d = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+function canvasFrom(src, long) {
+  const w = src.width || src.videoWidth, h = src.height || src.videoHeight;
+  const s = Math.min(1, long / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+const toBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
+async function encode(src, long, type, q) {
+  const c = canvasFrom(src, long);
+  let b = await toBlob(c, type, q);
+  if (!b || (type === 'image/webp' && b.type !== 'image/webp')) b = await toBlob(c, 'image/jpeg', q);
+  return { blob: b, width: c.width, height: c.height, mime: b.type };
+}
+async function decodeImage(file) {
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch {
+    return await new Promise((res, rej) => { const u = URL.createObjectURL(file); const im = new Image();
+      im.onload = () => res(im); im.onerror = () => rej(new Error('unreadable')); im.src = u; });
+  }
+}
+async function videoPoster(file) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+  v.src = URL.createObjectURL(file);
+  await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('unplayable')); setTimeout(() => rej(new Error('timeout')), 15000); });
+  v.currentTime = Math.min(0.6, (v.duration || 1) / 3);
+  await new Promise((res) => (v.onseeked = res));
+  return { el: v, duration: v.duration };
+}
+async function prepare(f) {
+  const file = f.file;
+  const name = (file.name || '').toLowerCase();
+  const isVideo = /^video\//.test(file.type) || /\.(mp4|webm|mov)$/.test(name);
+  f.sha = await sha256(await file.arrayBuffer());
+  if (isVideo) {
+    if (/\.mov$/.test(name) || file.type === 'video/quicktime') throw new Error('MOV clips can’t be published as they are. Export the clip as MP4 (H.264) and add it again.');
+    if (file.size > 23 * 1024 * 1024) throw new Error('This clip is over 23 MB. Trim it or export at a lower size.');
+    const mime = file.type === 'video/webm' || /\.webm$/.test(name) ? 'video/webm' : 'video/mp4';
+    let p; try { p = await videoPoster(file); } catch { throw new Error('This browser can’t play the clip, so it can’t be checked. Export it as MP4 (H.264).'); }
+    f.kind = 'video'; f.duration = p.duration; f.width = p.el.videoWidth; f.height = p.el.videoHeight;
+    f.variants = {
+      video: { blob: file, mime, width: f.width, height: f.height },
+      poster: await encode(p.el, 1600, 'image/webp', 0.84),
+      w960: await encode(p.el, 960, 'image/webp', 0.82),
+      w480: await encode(p.el, 480, 'image/webp', 0.8),
+      og: await encode(p.el, 1200, 'image/jpeg', 0.84),
+    };
+    f.thumb = await encode(p.el, 320, 'image/webp', 0.7);
+    f.preview = URL.createObjectURL(f.variants.w960.blob);
+    return;
+  }
+  if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/.test(name)) throw new Error('Not a photo or clip this desk handles (JPEG, PNG, WebP, HEIC where readable, MP4, WebM).');
+  let bmp;
+  try { bmp = await decodeImage(file); }
+  catch { throw new Error(/heic|heif/.test(name + file.type) ? 'This browser can’t read HEIC. On iPhone, share the photo as JPEG (or Settings › Camera › Formats › Most Compatible), or open this desk in Safari on a Mac.' : 'This file could not be read as an image.'); }
+  f.kind = 'image'; f.width = bmp.width; f.height = bmp.height;
+  if (Math.max(f.width, f.height) < 600) f.warn = 'Small photo (under 600 px); it may look soft on the site.';
+  f.variants = {
+    master: await encode(bmp, 2400, 'image/webp', 0.9),
+    w1600: await encode(bmp, 1600, 'image/webp', 0.85),
+    w960: await encode(bmp, 960, 'image/webp', 0.82),
+    w480: await encode(bmp, 480, 'image/webp', 0.8),
+    og: await encode(bmp, 1200, 'image/jpeg', 0.85),
+  };
+  f.thumb = await encode(bmp, 320, 'image/webp', 0.7);
+  f.preview = URL.createObjectURL(f.variants.w960.blob);
+  f.width = f.variants.master.width; f.height = f.variants.master.height;
+}
+function b64(buf) { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+
+/* ------------------------------------------------------------- uploads */
+async function upload(f) {
+  f.state = 'uploading'; f.error = null; renderFiles();
+  const begin = await api('begin_media', { env: S.env, client_id: `${S.batch.id}:${f.sha}`, batch_id: S.batch.id, kind: f.kind,
+    sha256: f.sha, source_name: f.file.name, width: f.width, height: f.height, duration_s: f.duration || null,
+    thumb_b64: b64(await f.thumb.blob.arrayBuffer()) });
+  if (begin.duplicate) {
+    f.state = 'duplicate'; f.mediaId = begin.media.id;
+    f.dupOf = begin.commission ? begin.commission.title : null;
+    S.thumbs[f.mediaId] = URL.createObjectURL(f.thumb.blob);
+    renderFiles(); return;
+  }
+  f.mediaId = begin.media.id;
+  S.thumbs[f.mediaId] = URL.createObjectURL(f.thumb.blob);
+  const received = begin.received || {};
+  const total = Object.values(f.variants).reduce((n, v) => n + v.blob.size, 0);
+  let sent = 0;
+  for (const [variant, v] of Object.entries(f.variants)) {
+    const buf = await v.blob.arrayBuffer();
+    const parts = Math.max(1, Math.ceil(buf.byteLength / CHUNK));
+    const vsha = await sha256(buf);
+    const already = received[variant] || 0;
+    for (let p = 0; p < parts; p++) {
+      const slice = buf.slice(p * CHUNK, (p + 1) * CHUNK);
+      if (p >= already) {
+        await api('chunk', { media_id: f.mediaId, variant, mime: v.mime, parts, part: p, bytes: buf.byteLength, sha256: vsha,
+          width: v.width || null, height: v.height || null, b64: b64(slice) });
+      }
+      sent += slice.byteLength; f.progress = sent / total; renderFiles();
+    }
+    const fin = await api('finish_variant', { media_id: f.mediaId, variant });
+    if (fin.ok === false) throw fin.error;
+  }
+  f.state = 'storing'; renderFiles();
+  for (let i = 0; i < 60; i++) {
+    await sleep(i < 5 ? 1200 : 2500);
+    const st = await api('media_status', { ids: [f.mediaId] });
+    const m = st.media[0];
+    if (m && m.status === 'stored') { f.state = 'stored'; renderFiles(); return; }
+    if (m && m.status === 'failed') throw { message: m.error || 'The store rejected this file' };
+    if (i === 16 || i === 32) await api('kick', {});
+  }
+  throw { message: 'Still storing after several minutes. Press Retry to resume.' };
+}
+const queue = [];
+let running = 0;
+function enqueue(f) { queue.push(f); pump(); }
+async function pump() {
+  while (running < 2 && queue.length) {
+    const f = queue.shift(); running++;
+    (async () => {
+      try {
+        if (!f.variants) { f.state = 'preparing'; renderFiles(); await prepare(f); }
+        await ensureBatch();
+        await upload(f);
+      } catch (e) { f.state = 'failed'; f.error = (e && e.message) || String(e); }
+      finally { running--; renderFiles(); updateButtons(); pump(); }
+    })();
+  }
+}
+async function ensureBatch() {
+  if (S.batch) return S.batch;
+  const r = await api('create_batch', { env: S.env, note: $('#note').value || null });
+  S.batch = r.batch; store.set('batch.' + S.env, S.batch.id); return S.batch;
+}
+function addFiles(list) {
+  for (const file of list) {
+    const f = { key: uid(), file, state: 'queued', progress: 0 };
+    S.files.push(f); enqueue(f);
+  }
+  renderFiles(); updateButtons();
+}
+function renderFiles() {
+  const ul = $('#files');
+  ul.innerHTML = S.files.map((f) => {
+    const st = { queued: 'Waiting', preparing: 'Resizing and removing metadata…', uploading: `Uploading ${Math.round((f.progress || 0) * 100)}%`,
+      storing: 'Uploaded · saving to the store…', stored: 'Uploaded', duplicate: `Already in the store${f.dupOf ? ' (on “' + f.dupOf + '”)' : ''}: the existing copy will be used`, failed: 'Failed' }[f.state];
+    return `<li class="file" data-key="${f.key}">
+      ${f.preview ? `<img src="${f.preview}" alt="">` : '<span class="thumb"></span>'}
+      <div><div><b>${esc(f.file.name)}</b> <span class="small muted">${f.kind || ''}</span></div>
+        <div class="small ${f.state === 'failed' ? '' : 'muted'}" style="${f.state === 'failed' ? 'color:var(--bad)' : ''}">${esc(st)}${f.error ? ': ' + esc(f.error) : ''}</div>
+        ${f.warn ? `<div class="flag">${esc(f.warn)}</div>` : ''}
+        ${f.state === 'uploading' ? `<div class="bar"><i style="width:${Math.round((f.progress || 0) * 100)}%"></i></div>` : ''}</div>
+      <div>${f.state === 'failed' ? `<button class="btn sm" data-retry="${f.key}" type="button">Retry</button>` : ''}
+        <button class="linkish" data-remove="${f.key}" type="button" aria-label="Remove ${esc(f.file.name)}">Remove</button></div></li>`;
+  }).join('');
+}
+
+/* -------------------------------------------------------- suggestions */
+const RULES = `You are helping Selkie's café in Thane sort a batch of photos of custom cakes they made, for their own website gallery.
+Return ONLY JSON: {"groups":[{"title":string,"occasions":[...],"formats":[...],"flavour_slug":string|null,"flavour_line":string|null,"detail":string|null,"brief":string|null,"existing_commission_id":string|null,"items":[{"index":int,"role":"whole"|"slice"|"closeup"|"event_table"|"first_cut_video","alt":string,"caption":string|null,"visible_features":[string],"uncertain":[string]}],"personal_details_visible":boolean,"personal_details_note":string|null,"uncertain":[string]}],"publish_requested":boolean,"questions":[string]}
+Rules:
+- Group photos of the same physical cake together (whole, slice, close-up of one cake). Different cakes are different groups. Follow the owner's note over your own reading; where the note and the photos disagree, follow the note and add an "uncertain" line.
+- occasions only from: birthday, childrens, anniversary, wedding_engagement, office, celebration; only when the note says so or the cake plainly shows it (e.g. readable "Happy Birthday"). formats only from: single_tier, tiered, volcano_reveal; tiered only when 2+ tiers are clearly visible.
+- NEVER infer ingredients, sponge or filling, eggless status, allergens, edible materials (gold leaf, fondant etc.), serving count, customer identity, permission or location from a photo. flavour_slug and flavour_line only when the owner's note states the flavour; flavour_slug must be one of the provided flavour slugs or null.
+- title: short and natural (2-5 words, e.g. "Rose petal birthday"), describing what is visible; no names of people.
+- alt: concise visual description for a screen reader (under 120 characters). caption: one factual sentence or null. visible_features: e.g. "piping", "fresh flowers", "drip", "two tiers", colour, finish - visual only.
+- detail: one specific commission detail only if the note gives one. brief: only if the note gives one.
+- personal_details_visible: true if a name, photo of a person, phone number, address or other personal detail is readable on the cake or in the background; describe it in personal_details_note.
+- publish_requested: true only if the note asks to publish or add to the gallery/site.
+- existing_commission_id: only when the owner says the photos belong to an existing cake listed below.
+- questions: only when conflicting instructions block a decision.`;
+async function suggest() {
+  const ready = S.files.filter((f) => f.state === 'stored' || f.state === 'duplicate');
+  if (!ready.length) return;
+  const btn = $('#suggestBtn'); btn.disabled = true; btn.textContent = 'Thinking…';
+  const target = $('#target').value;
+  try {
+    let plan = null;
+    if (S.sample) {
+      const lim = await S.sample.limits().catch(() => null);
+      const max = (lim && lim.images && lim.images.maxCount) || 0;
+      const imgs = ready.slice(0, max).map((f) => f.variants ? f.variants.w960.blob : null).filter(Boolean);
+      const ctx = { note: $('#note').value || '', files: ready.map((f, i) => ({ index: i, name: f.file.name, kind: f.kind })),
+        flavours: (S.list.flavours || []).map((x) => ({ slug: x.slug, name: x.name })),
+        existing: S.list.commissions.slice(0, 40).map((c) => ({ id: c.id, title: c.title })), target_existing: target || null };
+      try {
+        plan = await S.sample.json(RULES + '\n\nData:\n' + JSON.stringify(ctx) + (imgs.length ? `\n\nThe ${imgs.length} images are files index 0..${imgs.length - 1} in order.` : ''),
+          imgs.length && max ? { images: imgs } : {});
+      } catch (e) { if (e && e.code === 'images_unavailable') plan = await S.sample.json(RULES + '\n\nData:\n' + JSON.stringify(ctx)); else throw e; }
+    }
+    applyPlan(plan, ready, target);
+  } catch (e) {
+    toast('Suggestions unavailable (' + ((e && e.code) || 'error') + '). Each photo starts as its own group; edit below.');
+    applyPlan(null, ready, target);
+  } finally { btn.disabled = false; btn.textContent = 'Suggest groups & tags'; }
+}
+function applyPlan(plan, ready, target) {
+  const groups = [];
+  const used = new Set();
+  const vocabOK = (arr, allowed) => (Array.isArray(arr) ? arr : []).filter((x) => allowed.includes(x));
+  if (plan && Array.isArray(plan.groups)) {
+    for (const g of plan.groups) {
+      const items = (g.items || []).filter((it) => ready[it.index] && !used.has(it.index)).map((it) => {
+        used.add(it.index);
+        const f = ready[it.index];
+        return { key: f.key, mediaId: f.mediaId, kind: f.kind, role: f.kind === 'video' ? 'first_cut_video' : (ROLE[it.role] ? it.role : 'whole'),
+          alt: String(it.alt || '').slice(0, 200), caption: it.caption ? String(it.caption).slice(0, 200) : '',
+          features: (it.visible_features || []).map(String).slice(0, 8), uncertain: (it.uncertain || []).map(String), fx: 0.5, fy: 0.5 };
+      });
+      if (!items.length) continue;
+      const fl = (S.list.flavours || []).find((x) => x.slug === g.flavour_slug);
+      groups.push({ key: uid(), existingId: target || (S.list.commissions.find((c) => c.id === g.existing_commission_id) || {}).id || null,
+        title: String(g.title || 'Untitled cake').slice(0, 80), occasions: vocabOK(g.occasions, Object.keys(OCC)), formats: vocabOK(g.formats, Object.keys(FMT)),
+        flavour: fl ? fl.slug : '', flavourLine: g.flavour_line || '', detail: g.detail || '', brief: g.brief || '', notes: '',
+        personal: !!g.personal_details_visible, personalNote: g.personal_details_note || '', personalOk: false,
+        uncertain: (g.uncertain || []).map(String), items, state: 'new' });
+    }
+    if (plan.publish_requested) $('#publishBtn').classList.add('primary');
+    if (Array.isArray(plan.questions) && plan.questions.length) toast('Question: ' + plan.questions.join(' '), 9000);
+  }
+  ready.forEach((f, i) => {
+    if (used.has(i)) return;
+    groups.push({ key: uid(), existingId: target || null, title: target ? '' : 'Untitled cake', occasions: [], formats: [], flavour: '', flavourLine: '', detail: '', brief: '', notes: '',
+      personal: false, personalOk: false, uncertain: ['Not grouped automatically'], state: 'new',
+      items: [{ key: f.key, mediaId: f.mediaId, kind: f.kind, role: f.kind === 'video' ? 'first_cut_video' : 'whole', alt: '', caption: '', features: [], uncertain: [], fx: 0.5, fy: 0.5 }] });
+  });
+  S.groups = groups;
+  saveBatchPlan();
+  renderGroups(); updateButtons();
+}
+function saveBatchPlan() {
+  if (!S.batch) return;
+  api('update_batch', { id: S.batch.id, note: $('#note').value || null, plan: { groups: S.groups.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i })) })) } }).catch(() => {});
+}
+
+/* ------------------------------------------------------- group editor */
+function groupPreview(g) {
+  const cover = g.items.find((i) => i.role === 'whole' && i.kind === 'image') || g.items.find((i) => i.kind === 'image') || g.items[0];
+  const src = cover ? (S.thumbs[cover.mediaId] || '') : '';
+  const pos = cover ? `${Math.round(cover.fx * 100)}% ${Math.round(cover.fy * 100)}%` : '50% 50%';
+  return `<div class="preview"><div class="small muted">Public card preview</div>
+    <div class="pcard"><div class="frame"><img alt="" src="${esc(src)}" style="object-position:${pos}"></div>
+      <h3>${esc(g.title || 'Untitled')}</h3>${g.flavourLine ? `<p>${esc(g.flavourLine)}</p>` : ''}${g.detail ? `<p style="opacity:.75">${esc(g.detail)}</p>` : ''}
+      <div class="ask">Ask about this cake ↗</div></div>
+    <div style="display:flex;gap:12px;align-items:end"><div><div class="small muted">Phone crop</div><div class="mobilecrop"><img alt="" src="${esc(src)}" style="object-position:${pos}"></div></div>
+    <div class="small muted">Section: Cakes we’ve made${g.occasions.length ? ' · ' + g.occasions.map((o) => OCC[o]).join(', ') : ''}${g.formats.length ? ' · ' + g.formats.map((o) => FMT[o]).join(', ') : ''}<br>Source: ${g.flavour ? 'flavour from your note' : 'no flavour stated'}</div></div></div>`;
+}
+function renderGroups() {
+  const box = $('#groups');
+  const fl = S.list ? S.list.flavours : [];
+  box.innerHTML = S.groups.map((g, gi) => `
+  <article class="group" data-g="${g.key}">
+    <div>
+      <div class="ghead"><h3 style="font-size:20px">${g.existingId ? 'Add to: ' + esc((S.list.commissions.find((c) => c.id === g.existingId) || {}).title || 'existing cake') : 'New cake ' + (gi + 1)}</h3>
+        <span class="small">${g.state === 'saved' ? '<span class="state draft">Draft saved</span>' : ''}${g.result && g.result !== 'Draft saved' ? ' ' + esc(g.result) : ''}</span></div>
+      ${g.uncertain.length ? `<p class="flag">Check: ${esc(g.uncertain.join(' · '))}</p>` : ''}
+      ${g.personal ? `<p class="notice bad small">Personal details may be visible: ${esc(g.personalNote || 'a name or person')}. Crop the photo before uploading, or confirm the owner approves showing it.<br><label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-f="personalOk" ${g.personalOk ? 'checked' : ''}> Reviewed and approved for the public page</label></p>` : ''}
+      ${g.existingId ? '' : `<label>Short title</label><input type="text" data-f="title" maxlength="80" value="${esc(g.title)}">
+      <label>Occasion</label><div class="chips">${Object.entries(OCC).map(([k, v]) => `<button type="button" class="chip" data-occ="${k}" aria-pressed="${g.occasions.includes(k)}">${v}</button>`).join('')}</div>
+      <label>Format</label><div class="chips">${Object.entries(FMT).map(([k, v]) => `<button type="button" class="chip" data-fmt="${k}" aria-pressed="${g.formats.includes(k)}">${v}</button>`).join('')}</div>
+      <div class="item two" style="border:0;grid-template-columns:1fr 1fr;display:grid;gap:8px">
+        <div><label>Flavour (only if you stated it)</label><select data-f="flavour"><option value="">Not stated</option>${fl.map((x) => `<option value="${esc(x.slug)}" ${g.flavour === x.slug ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+        <div><label>Flavour line (public)</label><input type="text" data-f="flavourLine" maxlength="140" value="${esc(g.flavourLine)}" placeholder="e.g. Eggless chocolate with vanilla cream"></div></div>
+      <label>One commission detail (public, optional)</label><input type="text" data-f="detail" maxlength="160" value="${esc(g.detail)}">
+      <label>Short brief (shown on “See inside”, optional)</label><input type="text" data-f="brief" maxlength="220" value="${esc(g.brief)}">
+      <label>Private notes (never public)</label><input type="text" data-f="notes" value="${esc(g.notes)}">`}
+      <div class="items" style="margin-top:10px">${g.items.map((it, ii) => `
+        <div class="item" data-i="${it.key}">
+          <div><img class="thumb" data-focal="${it.key}" alt="Set the focal point" src="${esc(S.thumbs[it.mediaId] || '')}" style="object-position:${it.fx * 100}% ${it.fy * 100}%"><div class="small muted" style="text-align:center">tap: focus</div></div>
+          <div>
+            <div class="two"><select data-if="role" aria-label="Role">${Object.entries(ROLE).filter(([k]) => it.kind === 'video' ? k === 'first_cut_video' : k !== 'first_cut_video').map(([k, v]) => `<option value="${k}" ${it.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+              <select data-move aria-label="Move to group"><option value="">Move to…</option>${S.groups.map((o, oi) => o.key === g.key ? '' : `<option value="${o.key}">Group ${oi + 1}</option>`).join('')}<option value="new">A new group</option></select></div>
+            <input type="text" data-if="alt" maxlength="200" placeholder="Alt text: what the photo shows" value="${esc(it.alt)}" style="margin-top:6px" aria-label="Alt text">
+            <input type="text" data-if="caption" maxlength="200" placeholder="Caption (optional, factual)" value="${esc(it.caption)}" style="margin-top:6px" aria-label="Caption">
+            ${it.features.length ? `<div class="small muted">Seen: ${esc(it.features.join(', '))}</div>` : ''}${it.uncertain.length ? `<div class="flag">${esc(it.uncertain.join(' · '))}</div>` : ''}
+            <div><button type="button" class="linkish" data-up ${ii === 0 ? 'disabled' : ''}>Move up</button> <button type="button" class="linkish" data-cover>${ii === 0 ? 'Cover photo' : 'Make cover'}</button> <button type="button" class="linkish" data-drop>Leave out</button></div>
+          </div></div>`).join('')}</div>
+      <div style="margin-top:8px"><button type="button" class="linkish" data-merge>Merge into another group…</button> <button type="button" class="linkish" data-delg>Remove group</button></div>
+    </div>
+    ${groupPreview(g)}
+  </article>`).join('');
+  $('#batchActions').style.display = S.groups.length ? 'block' : 'none';
+}
+function groupOf(el) { const k = el.closest('[data-g]')?.dataset.g; return S.groups.find((g) => g.key === k); }
+function itemOf(g, el) { const k = el.closest('[data-i]')?.dataset.i; return g && g.items.find((i) => i.key === k); }
+$('#groups').addEventListener('input', (e) => {
+  const g = groupOf(e.target); if (!g) return;
+  const f = e.target.dataset.f, fi = e.target.dataset.if;
+  if (f) g[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (fi) { const it = itemOf(g, e.target); if (it) it[fi] = e.target.value; }
+  if (f === 'title' || f === 'flavourLine' || f === 'detail') { const p = e.target.closest('.group').querySelector('.preview'); if (p) p.outerHTML = groupPreview(g); }
+});
+$('#groups').addEventListener('change', (e) => {
+  const g = groupOf(e.target); if (!g) return;
+  if (e.target.matches('[data-move]')) {
+    const it = itemOf(g, e.target); const to = e.target.value; if (!to || !it) return;
+    g.items = g.items.filter((x) => x !== it);
+    if (to === 'new') S.groups.push({ key: uid(), existingId: null, title: 'Untitled cake', occasions: [], formats: [], flavour: '', flavourLine: '', detail: '', brief: '', notes: '', personal: false, personalOk: false, uncertain: [], items: [it], state: 'new' });
+    else S.groups.find((x) => x.key === to).items.push(it);
+    S.groups = S.groups.filter((x) => x.items.length);
+    renderGroups(); saveBatchPlan();
+  }
+  if (e.target.matches('[data-if=role],[data-f=flavour]')) { const p = e.target.closest('.group').querySelector('.preview'); if (p) p.outerHTML = groupPreview(g); }
+});
+$('#groups').addEventListener('click', (e) => {
+  const g = groupOf(e.target); if (!g) return;
+  const t = e.target;
+  if (t.dataset.occ) { g.occasions = g.occasions.includes(t.dataset.occ) ? g.occasions.filter((x) => x !== t.dataset.occ) : [...g.occasions, t.dataset.occ]; renderGroups(); }
+  else if (t.dataset.fmt) { g.formats = g.formats.includes(t.dataset.fmt) ? g.formats.filter((x) => x !== t.dataset.fmt) : [...g.formats, t.dataset.fmt]; renderGroups(); }
+  else if (t.matches('[data-up],[data-cover]')) { const it = itemOf(g, t); const i = g.items.indexOf(it); g.items.splice(i, 1); g.items.splice(t.matches('[data-up]') ? i - 1 : 0, 0, it); renderGroups(); }
+  else if (t.matches('[data-drop]')) { const it = itemOf(g, t); g.items = g.items.filter((x) => x !== it); S.groups = S.groups.filter((x) => x.items.length); renderGroups(); }
+  else if (t.matches('[data-delg]')) { S.groups = S.groups.filter((x) => x !== g); renderGroups(); }
+  else if (t.matches('[data-merge]')) {
+    const others = S.groups.filter((x) => x !== g); if (!others.length) return;
+    const dest = others[0]; dest.items.push(...g.items); S.groups = others; renderGroups(); toast('Merged into the first other group. Use “Move to…” to fine-tune.');
+  } else if (t.matches('[data-focal]')) {
+    const it = itemOf(g, t); const r = t.getBoundingClientRect();
+    it.fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); it.fy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)); renderGroups();
+  }
+  updateButtons();
+});
+
+/* -------------------------------------------------------- save/publish */
+function groupProblems(g) {
+  const p = [];
+  if (!g.existingId && !String(g.title || '').trim()) p.push('a title');
+  if (g.items.some((i) => !String(i.alt || '').trim())) p.push('alt text on every photo');
+  if (g.items.some((i) => !i.mediaId || !['stored', 'duplicate'].includes((S.files.find((f) => f.key === i.key) || { state: 'stored' }).state))) p.push('finished uploads');
+  return p;
+}
+async function saveGroups(publish) {
+  if (S.busy) return; S.busy = true; updateButtons();
+  const out = $('#batchStatus'); const ids = [];
+  try {
+    for (const g of S.groups) {
+      const prob = groupProblems(g);
+      if (prob.length) { g.result = 'Needs ' + prob.join(', '); continue; }
+      let c;
+      const flags = g.personal ? [{ type: 'personal_details', note: g.personalNote || '', resolved: !!g.personalOk }] : [];
+      if (g.existingId) {
+        c = (await api('get', { id: g.existingId })).commission;
+      } else if (g.commissionId) {
+        c = (await api('get', { id: g.commissionId })).commission;
+        c = (await api('save_commission', { id: c.id, expected_revision: c.revision, env: S.env, title: g.title, occasions: g.occasions, formats: g.formats,
+          flavour_slug: g.flavour || null, flavour_line: g.flavourLine || null, detail: g.detail || null, brief: g.brief || null, private_notes: g.notes || null, review_flags: flags })).commission;
+      } else {
+        c = (await api('save_commission', { env: S.env, title: g.title, occasions: g.occasions, formats: g.formats, flavour_slug: g.flavour || null,
+          flavour_line: g.flavourLine || null, detail: g.detail || null, brief: g.brief || null, private_notes: g.notes || null, review_flags: flags,
+          batch_id: S.batch && S.batch.id })).commission;
+        g.commissionId = c.id;
+      }
+      const base = (c.media || []).length * 10;
+      c = (await api('assign_media', { commission_id: c.id, expected_revision: c.revision, items: g.items.map((it, i) => ({
+        id: it.mediaId, role: it.role, sort: 100 + base + i * 10, is_cover: !g.existingId && i === 0, alt: it.alt, caption: it.caption || null,
+        focal_x: it.fx, focal_y: it.fy, visible_features: it.features, suggestion: { uncertain: it.uncertain } })) })).commission;
+      g.state = 'saved'; g.result = 'Draft saved'; ids.push(c.id);
+    }
+    const auto = S.status && S.status.auto_publish === true && S.groups.every((g) => !g.uncertain.length && !g.personal);
+    if ((publish || auto) && ids.length) {
+      const r = await api('publish', { ids });
+      for (const x of r.results) {
+        const g = S.groups.find((gg) => gg.commissionId === x.id || gg.existingId === x.id);
+        if (g) g.result = x.ok ? STATE[x.release_state] + ' · ' + (x.detail || '') : 'Not published: ' + x.error.message;
+      }
+      renderGroups();
+      out.textContent = 'Publishing. The desk checks the public page before it says “Published”…';
+      await watchRelease(ids, out);
+    } else {
+      out.textContent = ids.length ? `${ids.length} draft${ids.length > 1 ? 's' : ''} saved. Nothing changed on the public page.` : 'Nothing was saved; see the notes on each group.';
+    }
+    if (S.batch) api('update_batch', { id: S.batch.id, status: S.groups.every((g) => g.state === 'saved') ? 'done' : 'open' }).catch(() => {});
+    await refreshList(); renderGroups();
+  } catch (e) {
+    out.innerHTML = `<span style="color:var(--bad)">${esc(e.message || 'Failed')}</span>${e.code === 'conflict' ? ' Reload and apply your change again.' : ''}`;
+  } finally { S.busy = false; updateButtons(); }
+}
+async function watchRelease(ids, out) {
+  const t0 = Date.now(); let kicked = 0;
+  while (Date.now() - t0 < 240000) {
+    await sleep(3000);
+    const rows = await Promise.all(ids.map((id) => api('get', { id }).then((r) => r.commission)));
+    out.innerHTML = rows.map((c) => `<div><span class="state ${c.release_state}">${STATE[c.release_state]}</span> ${esc(c.title)}${c.public_url && c.release_state === 'published' ? ` · <a href="${esc(c.public_url)}" target="_blank" rel="noopener">${esc(c.public_url)}</a> · revision ${c.live_revision}` : ''}${c.release_detail ? ' · ' + esc(c.release_detail) : ''}</div>`).join('');
+    if (rows.every((c) => ['published', 'failed', 'draft'].includes(c.release_state) && !c.pending_release)) return rows;
+    if (Date.now() - t0 > 45000 * (kicked + 1)) { kicked++; await api('kick', {}).catch(() => {}); }
+  }
+  out.insertAdjacentHTML('beforeend', '<div class="small">Still pending. It keeps going in the background; reload the Cakes tab to see the result.</div>');
+}
+
+/* --------------------------------------------------------- Cakes tab */
+function renderTarget() {
+  const sel = $('#target'); const v = sel.value;
+  sel.innerHTML = '<option value="">New cakes (suggest groups)</option>' + S.list.commissions.map((c) => `<option value="${c.id}">Add to: ${esc(c.title)}</option>`).join('');
+  sel.value = v;
+}
+function renderCakes() {
+  const L = S.list; const hero = L.hero;
+  const heroC = hero && L.commissions.find((c) => c.id === hero.commission_id);
+  $('#heroBox').innerHTML = `<h3 style="font-size:19px">Hero on /cakes/</h3><p class="small">${heroC ? `Pinned: <b>${esc(heroC.title)}</b> · front ${esc(ROLE[(heroC.media.find((m) => m.id === hero.front_media_id) || {}).role] || 'photo')}${hero.reverse_media_id ? ' · reverse ' + esc(ROLE[(heroC.media.find((m) => m.id === hero.reverse_media_id) || {}).role] || 'photo') : ' · no reverse (still card)'}${hero.verify ? ` · checked ${hero.verify.ok ? 'OK' : 'FAILED'} ${new Date(hero.verify.at).toLocaleString()}` : ''}` : 'No hero pinned. The first published cake is shown as a still card; with none, the page shows its text-first card.'}</p>
+    ${hero && hero.commission_id ? '<button class="btn sm" type="button" data-hero-undo>Undo last hero change</button> <button class="btn sm" type="button" data-hero-clear>Unpin hero</button>' : ''}`;
+  const ul = $('#cakeList');
+  if (!L.commissions.length) { ul.innerHTML = `<li class="card">No cakes in ${S.env} yet. Add photos to start.</li>`; return; }
+  ul.innerHTML = L.commissions.map((c) => {
+    const cover = c.media.find((m) => m.is_cover) || c.media[0];
+    return `<li class="crow" data-c="${c.id}">
+      <img class="thumb" alt="" data-thumb="${cover ? cover.id : ''}" src="${esc(cover ? S.thumbs[cover.id] || '' : '')}">
+      <div><h3>${esc(c.title)} ${c.pinned ? '<span class="state">Pinned</span>' : ''}</h3>
+        <div class="small"><span class="state ${c.release_state}">${STATE[c.release_state]}</span> ${c.pending_release ? '<span class="state release_pending">Update pending</span>' : ''} · rev ${c.revision}${c.is_live ? ' · public rev ' + c.live_revision : ''} · ${c.media.length} photo${c.media.length === 1 ? '' : 's'} · ${esc((c.occasions || []).map((o) => OCC[o]).join(', ') || 'no occasion')}${c.flavour ? ' · ' + esc(c.flavour.name) : ''}</div>
+        ${c.public_url ? `<div class="small"><a href="${esc(c.public_url)}" target="_blank" rel="noopener">${esc(c.public_url)}</a></div>` : ''}
+        ${c.release_detail ? `<div class="small muted">${esc(c.release_detail)}</div>` : ''}
+        ${c.verify ? `<div class="small muted">Public check ${c.verify.ok ? 'passed' : 'FAILED'} ${new Date(c.verify.at).toLocaleString()}</div>` : ''}</div>
+      <div class="acts">
+        <button class="btn sm" type="button" data-act="edit">Edit</button>
+        <button class="btn sm primary" type="button" data-act="publish">${c.is_live ? 'Publish changes' : 'Publish'}</button>
+        ${c.is_live ? '<button class="btn sm" type="button" data-act="hero">Make hero</button><button class="btn sm" type="button" data-act="verify">Check again</button><button class="btn sm" type="button" data-act="unpublish">Hide</button>' : ''}
+        <button class="btn sm" type="button" data-act="pin">${c.pinned ? 'Unpin' : 'Pin to top'}</button>
+        <button class="btn sm" type="button" data-act="replace">Replace a photo</button>
+        <button class="btn sm" type="button" data-act="undo">Undo last change</button>
+        <button class="btn sm" type="button" data-act="archive">Archive</button>
+      </div></li>`;
+  }).join('');
+}
+$('#v-cakes').addEventListener('click', async (e) => {
+  const t = e.target;
+  try {
+    if (t.matches('[data-hero-undo]')) { await api('undo_hero', { env: S.env }); toast('Hero restored.'); return refreshList(); }
+    if (t.matches('[data-hero-clear]')) { await api('set_hero', { env: S.env, commission_id: null }); toast('Hero unpinned.'); return refreshList(); }
+    const act = t.dataset.act; if (!act) return;
+    const id = t.closest('[data-c]').dataset.c;
+    const c = S.list.commissions.find((x) => x.id === id);
+    if (act === 'edit') return openEditor(c);
+    if (act === 'publish') { const r = await api('publish', { ids: [id] }); const x = r.results[0]; if (!x.ok) return toast('Not published: ' + x.error.message, 8000);
+      toast('Publishing. Checking the public page…'); const box = document.createElement('div'); t.closest('li').append(box); await watchRelease([id], box); return refreshList(); }
+    if (act === 'verify') { await api('verify', { id }); toast('Checking the public page. Reload in a minute.'); return; }
+    if (act === 'unpublish' || act === 'archive') {
+      if (!(await confirmIn(t, act === 'archive' ? 'Archive this cake? It leaves the desk list and the public page. You can undo.' : 'Hide this cake from /cakes/? You can undo.'))) return;
+      await api('unpublish', { id, expected_revision: c.revision, archive: act === 'archive' }); toast(act === 'archive' ? 'Archived.' : 'Hidden from the public page.'); return refreshList();
+    }
+    if (act === 'pin') { await api('save_commission', { id, expected_revision: c.revision, pinned: !c.pinned, action: 'pin' }); toast(c.pinned ? 'Unpinned. Publish changes to apply on the site.' : 'Pinned. Publish changes to apply on the site.'); return refreshList(); }
+    if (act === 'undo') { const r = await api('rollback', { id }); toast('Undid: ' + r.undone.action.replace('_', ' ') + '.'); return refreshList(); }
+    if (act === 'hero') return heroPicker(c, t.closest('li'));
+    if (act === 'replace') return replacePicker(c, t.closest('li'));
+  } catch (err) { toast((err.message || 'Failed') + (err.code === 'conflict' ? ' Reloading…' : ''), 8000); if (err.code === 'conflict') refreshList(); }
+});
+function confirmIn(anchor, text) {
+  return new Promise((res) => {
+    const d = document.createElement('div'); d.className = 'notice'; d.innerHTML = `${esc(text)} <button class="btn sm" type="button">Yes</button> <button class="linkish" type="button">Cancel</button>`;
+    anchor.closest('li, .card').append(d);
+    d.querySelector('.btn').onclick = () => { d.remove(); res(true); }; d.querySelector('.linkish').onclick = () => { d.remove(); res(false); };
+  });
+}
+function heroPicker(c, li) {
+  const imgs = c.media.filter((m) => m.kind === 'image');
+  const d = document.createElement('div'); d.className = 'card'; d.style.gridColumn = '1/-1';
+  d.innerHTML = `<b>Make “${esc(c.title)}” the hero</b><label>Front (whole cake)</label><select data-front>${imgs.map((m) => `<option value="${m.id}" ${m.role === 'whole' ? 'selected' : ''}>${esc(ROLE[m.role] || 'Photo')} · ${esc(m.alt || '')}</option>`).join('')}</select>
+    <label>Reverse (this cake’s slice or close-up only)</label><select data-rev><option value="">None: still card</option>${imgs.filter((m) => m.role === 'slice' || m.role === 'closeup').map((m) => `<option value="${m.id}" ${m.role === 'slice' ? 'selected' : ''}>${esc(ROLE[m.role])}</option>`).join('')}</select>
+    <div style="margin-top:8px"><button class="btn sm primary" type="button">Set hero</button></div>`;
+  li.append(d);
+  d.querySelector('.btn').onclick = async () => {
+    try { await api('set_hero', { env: S.env, commission_id: c.id, front_media_id: d.querySelector('[data-front]').value, reverse_media_id: d.querySelector('[data-rev]').value || null, expected_revision: S.list.hero ? S.list.hero.revision : undefined });
+      toast('Hero set. The public check runs now.'); refreshList(); } catch (e) { toast(e.message, 8000); }
+  };
+}
+function replacePicker(c, li) {
+  const d = document.createElement('div'); d.className = 'card'; d.style.gridColumn = '1/-1';
+  d.innerHTML = `<b>Replace one photo on “${esc(c.title)}”</b><p class="small">The cake keeps its link, its caption and its place. Pick the photo to swap, then the new file.</p>
+    <select data-old>${c.media.map((m) => `<option value="${m.id}">${esc(ROLE[m.role] || m.kind)} · ${esc(m.alt || '')}</option>`).join('')}</select>
+    <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic,video/mp4,video/webm" style="margin-top:8px"><div class="small" data-st></div>`;
+  li.append(d);
+  d.querySelector('input').onchange = async (ev) => {
+    const file = ev.target.files[0]; if (!file) return;
+    const st = d.querySelector('[data-st]');
+    const f = { key: uid(), file, state: 'queued', progress: 0 };
+    try {
+      st.textContent = 'Preparing…'; await prepare(f); await ensureBatch(); st.textContent = 'Uploading…'; await upload(f);
+      const cur = (await api('get', { id: c.id })).commission;
+      const old = cur.media.find((m) => m.id === d.querySelector('[data-old]').value);
+      await api('replace_media', { commission_id: c.id, expected_revision: cur.revision, old_id: old.id, new_id: f.mediaId, keep_caption: true, alt: old.alt });
+      st.innerHTML = 'Replaced in the draft. <b>Publish changes</b> to update the site; “Undo last change” restores the old photo.';
+      refreshList();
+    } catch (e) { st.textContent = 'Failed: ' + (e.message || e); }
+  };
+}
+function openEditor(c) {
+  S.groups = [{ key: uid(), commissionId: c.id, existingId: null, title: c.title, occasions: c.occasions || [], formats: c.formats || [], flavour: c.flavour ? c.flavour.slug : '',
+    flavourLine: c.flavour_line || '', detail: c.detail || '', brief: c.brief || '', notes: c.private_notes || '',
+    personal: (c.review_flags || []).length > 0, personalOk: (c.review_flags || []).every((x) => x.resolved), personalNote: ((c.review_flags || [])[0] || {}).note || '', uncertain: [], state: 'saved',
+    items: c.media.map((m) => ({ key: m.id, mediaId: m.id, kind: m.kind, role: m.role || 'whole', alt: m.alt || '', caption: m.caption || '', features: m.visible_features || [], uncertain: [], fx: m.focal.x, fy: m.focal.y })) }];
+  location.hash = '#add'; renderGroups(); updateButtons();
+  toast('Editing “' + c.title + '”. Save draft keeps the site unchanged; Publish updates it.');
+}
+$('#missingBtn').onclick = async () => {
+  try { const r = await api('missing_flavours', { env: S.env });
+    $('#missingBox').innerHTML = `<div class="notice">${r.cakes.length ? '<b>Published cakes without a verified flavour:</b> ' + r.cakes.map((c) => esc(c.title)).join(', ') : 'Every published cake has a verified flavour.'}</div>`;
+  } catch (e) { toast(e.message); }
+};
+$('#reloadBtn').onclick = () => refreshAll();
+
+/* ------------------------------------------------------- Flavours tab */
+function renderFlavours() {
+  $('#flavourList').innerHTML = S.list.flavours.map((f) => `
+  <div class="card" data-fl="${esc(f.slug)}"><div class="ghead"><h3 style="font-size:19px">${esc(f.name)}</h3><span class="small muted">${esc(f.slug)} · rev ${f.revision}</span></div>
+    <label>Layers, in eating order (leave empty until the kitchen confirms)</label><textarea data-k="layers">${esc(f.layers || '')}</textarea>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">
+      <div><label>Egg</label><select data-k="egg">${['eggless', 'contains_egg', 'unknown'].map((x) => `<option ${f.egg === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div><label>Whole wheat</label><select data-k="wholewheat">${['available', 'not_available', 'unknown'].map((x) => `<option ${f.wholewheat === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div><label>Café dessert it adapts</label><input type="text" data-k="cafe_product_slug" value="${esc(f.cafe_product_slug || '')}" placeholder="menu slug, e.g. tiramisu"></div></div>
+    <label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="approved" ${f.approved ? 'checked' : ''}> Approved for /cakes/</label>
+    <label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="celebration_eligible" ${f.celebration_eligible ? 'checked' : ''}> Approved as a whole celebration cake (adds the link on its World Menu page at the next site build)</label>
+    <p class="small muted">Source: ${esc(f.source || '—')}</p>
+    <button class="btn sm" type="button" data-save>Save flavour</button></div>`).join('') +
+  `<div class="card"><b>Add a flavour</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" id="nfSlug" placeholder="slug, e.g. rigo-jancsi"><input type="text" id="nfName" placeholder="Name"></div><button class="btn sm" id="nfBtn" type="button" style="margin-top:8px">Add (not approved yet)</button></div>`;
+}
+$('#flavourList').addEventListener('click', async (e) => {
+  try {
+    if (e.target.id === 'nfBtn') { await api('save_flavour', { slug: $('#nfSlug').value, name: $('#nfName').value, approved: false }); toast('Flavour added as unapproved.'); return refreshList(); }
+    if (!e.target.matches('[data-save]')) return;
+    const card = e.target.closest('[data-fl]'); const f = S.list.flavours.find((x) => x.slug === card.dataset.fl);
+    const a = { slug: f.slug, expected_revision: f.revision };
+    card.querySelectorAll('[data-k]').forEach((el) => (a[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value));
+    await api('save_flavour', a); toast('Saved. /cakes/ shows it at the next page load.'); refreshList();
+  } catch (err) { toast(err.message, 8000); }
+});
+
+/* ------------------------------------------------------------- misc UI */
+function updateButtons() {
+  const anyReady = S.files.some((f) => f.state === 'stored' || f.state === 'duplicate');
+  $('#suggestBtn').disabled = !S.connected || !anyReady || S.busy;
+  const ok = S.connected && !S.busy && S.groups.length && S.groups.every((g) => g.items.length);
+  $('#saveDraftBtn').disabled = !ok; $('#publishBtn').disabled = !ok;
+}
+function renderResume() {
+  const open = (S.list.open_batches || []).filter((b) => b.via === 'chat' || (b.plan && !S.batch));
+  $('#resume').innerHTML = open.slice(0, 3).map((b) => `<div class="notice">Batch from ${b.via === 'chat' ? 'a Claude chat' : 'an earlier session'} (${new Date(b.created_at).toLocaleString()}): “${esc(b.note || 'no note')}”. <button class="btn sm" type="button" data-resume="${b.id}">Continue this batch</button></div>`).join('');
+}
+$('#resume').addEventListener('click', async (e) => {
+  const id = e.target.dataset.resume; if (!id) return;
+  const r = await api('batch', { id }); S.batch = r.batch; $('#note').value = r.batch.note || '';
+  if (r.batch.plan && Array.isArray(r.batch.plan.groups)) { S.groups = r.batch.plan.groups; loadThumbs(S.groups.flatMap((g) => g.items.map((i) => i.mediaId)).filter(Boolean)).then(renderGroups); }
+  for (const m of r.media) if (!S.files.find((f) => f.mediaId === m.id)) S.files.push({ key: m.id, mediaId: m.id, file: { name: m.source_name || 'photo' }, kind: m.kind, state: m.status === 'stored' ? 'stored' : 'failed', error: m.status === 'stored' ? null : 'Upload was not finished; add the file again', sha: '' });
+  renderFiles(); renderGroups(); updateButtons(); $('#resume').innerHTML = ''; toast('Batch loaded. Drop the photos for it here.');
+});
+const drop = $('#drop');
+drop.onclick = () => $('#picker').click();
+drop.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#picker').click(); } };
+$('#picker').onchange = (e) => { addFiles([...e.target.files]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => addFiles([...e.dataTransfer.files]));
+$('#files').addEventListener('click', (e) => {
+  const k = e.target.dataset.retry || e.target.dataset.remove; if (!k) return;
+  const f = S.files.find((x) => x.key === k);
+  if (e.target.dataset.retry) { f.state = 'queued'; f.error = null; enqueue(f); }
+  else { S.files = S.files.filter((x) => x !== f); if (f.mediaId && f.state !== 'duplicate') api('discard_media', { id: f.mediaId }).catch(() => {}); S.groups.forEach((g) => (g.items = g.items.filter((i) => i.key !== k))); S.groups = S.groups.filter((g) => g.items.length); renderGroups(); }
+  renderFiles(); updateButtons();
+});
+$('#suggestBtn').onclick = suggest;
+$('#newGroupBtn').onclick = () => { S.groups.push({ key: uid(), existingId: null, title: 'Untitled cake', occasions: [], formats: [], flavour: '', flavourLine: '', detail: '', brief: '', notes: '', personal: false, personalOk: false, uncertain: [], items: [], state: 'new' }); renderGroups(); };
+$('#saveDraftBtn').onclick = () => saveGroups(false);
+$('#publishBtn').onclick = () => saveGroups(true);
+$('#note').addEventListener('change', () => { if (S.batch) api('update_batch', { id: S.batch.id, note: $('#note').value, publish_requested: /\bpublish|add (them |it |both )?to the (gallery|site)/i.test($('#note').value) }).catch(() => {}); });
+$('#importBtn').onclick = async () => {
+  const url = $('#importUrl').value.trim(); if (!/^https:\/\//i.test(url)) return toast('Use an https:// link.');
+  try {
+    await ensureBatch(); const r = await api('import_url', { url, batch_id: S.batch.id }); toast('Fetching the image on the server…');
+    let st; for (let i = 0; i < 30; i++) { await sleep(2000); st = (await api('import_status', { id: r.import_id })).import; if (st.status !== 'queued') break; if (i === 15) await api('kick', {}); }
+    if (st.status !== 'ready') return toast('Import failed: ' + (st.error || 'no answer'), 9000);
+    const parts = []; for (let p = 0; p < st.parts; p++) { const c = await api('import_chunk', { id: r.import_id, part: p }); const bin = atob(c.b64.replace(/\s+/g, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); parts.push(u); }
+    const file = new File(parts, url.split('/').pop().split('?')[0] || 'imported-image', { type: st.mime });
+    await api('import_done', { id: r.import_id }); addFiles([file]); $('#importUrl').value = '';
+  } catch (e) { toast('Import failed: ' + (e.message || e), 9000); }
+};
+$('#autoPub').onchange = async (e) => { try { await api('set_setting', { key: 'auto_publish', value: e.target.checked }); toast(e.target.checked ? 'Automatic publishing is on for unambiguous additions.' : 'Automatic publishing is off.'); refreshStatus(); } catch (err) { toast(err.message); e.target.checked = !e.target.checked; } };
+document.querySelectorAll('.env button').forEach((b) => (b.onclick = () => setEnv(b.dataset.env)));
+function setEnv(env) {
+  S.env = env; store.set('env', env);
+  document.body.classList.toggle('staging', env === 'staging');
+  document.querySelectorAll('.env button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.env === env)));
+  S.batch = null; S.files = []; S.groups = []; renderFiles(); renderGroups();
+  refreshAll();
+}
+function route() {
+  const h = (location.hash || '#add').slice(1);
+  const v = ['add', 'cakes', 'flavours', 'settings'].includes(h) ? h : 'add';
+  document.querySelectorAll('.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('.tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+window.addEventListener('hashchange', route);
+async function refreshAll() {
+  try { await refreshStatus(); await refreshList(); }
+  catch (e) { setConn(false, e.message || 'Not connected'); showOffline(e); }
+}
+function showOffline(e) {
+  $('#cakeList').innerHTML = `<li class="notice bad">Not connected: ${esc(e.message || '')}<br>This desk only works for Selkie’s editors with the Supabase connector signed in to the Selkie’s account. Nothing on this page is live until it connects.</li>`;
+}
+
+/* ----------------------------------------------------------- self-test */
+async function fixture(label, hue) {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1100; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 1100); gr.addColorStop(0, `hsl(${hue} 60% 88%)`); gr.addColorStop(1, `hsl(${hue} 40% 60%)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 900, 1100); g.fillStyle = '#16314c'; g.font = 'bold 64px sans-serif'; g.fillText('TEST FIXTURE', 60, 120); g.font = '40px sans-serif'; g.fillText(label + ' · ' + new Date().toISOString(), 60, 180);
+  g.beginPath(); g.ellipse(450, 650, 260, 200, 0, 0, Math.PI * 2); g.fillStyle = '#fbf3ee'; g.fill();
+  const b = await toBlob(c, 'image/png'); return new File([b], `fixture-${label}.png`, { type: 'image/png' });
+}
+$('#selfTestBtn').onclick = async () => {
+  const out = $('#selfTestOut'); out.innerHTML = '';
+  const log = (ok, t) => out.insertAdjacentHTML('beforeend', `<li style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? 'PASS' : 'FAIL'} · ${esc(t)}</li>`);
+  if (S.env !== 'staging') setEnv('staging');
+  await sleep(800);
+  try {
+    S.batch = null; S.files = []; S.groups = [];
+    const files = [await fixture('whole', 340), await fixture('slice', 20), await fixture('other', 200)];
+    addFiles(files);
+    for (let i = 0; i < 120 && S.files.some((f) => !['stored', 'failed', 'duplicate'].includes(f.state)); i++) await sleep(1000);
+    log(S.files.every((f) => f.state === 'stored'), 'Three fixture photos resized, uploaded and stored');
+    const again = { key: uid(), file: files[0], state: 'queued' }; await prepare(again); await upload(again);
+    log(again.state === 'duplicate', 'Re-uploading the same file is detected as a duplicate (no second record)');
+    const fake = { key: uid(), file: new File([new TextEncoder().encode('not really heic')], 'fake.heic', { type: 'image/heic' }), state: 'queued' };
+    try { await prepare(fake); log(false, 'Unsupported file rejected'); } catch (e) { log(true, 'Unsupported file rejected locally: ' + e.message.slice(0, 60) + '…'); }
+    S.groups = [];
+    applyPlan({ groups: [{ title: 'TEST FIXTURE birthday', occasions: ['birthday'], formats: ['single_tier'], items: [{ index: 0, role: 'whole', alt: 'Test fixture whole cake' }, { index: 1, role: 'slice', alt: 'Test fixture slice' }] },
+      { title: 'TEST FIXTURE other', occasions: ['celebration'], formats: [], items: [{ index: 2, role: 'whole', alt: 'Test fixture other cake' }] }] }, S.files, '');
+    await saveGroups(false);
+    log(S.groups.every((g) => g.state === 'saved'), 'Grouping correction saved as two draft cakes');
+    const cid = S.groups[0].commissionId; const cur = (await api('get', { id: cid })).commission;
+    try { await api('save_commission', { id: cid, expected_revision: cur.revision - 1, title: 'stale' }); log(false, 'Revision conflict refused'); } catch (e) { log(e.code === 'conflict', 'Stale edit refused with a revision conflict'); }
+    const pub = await api('publish', { ids: [cid] }); log(pub.results[0].ok, 'Publish to staging accepted');
+    const rows = await watchRelease([cid], document.createElement('div'));
+    const st = rows && rows[0];
+    log(st && st.release_state === 'published', `Public check: ${st ? STATE[st.release_state] + (st.release_detail ? ' (' + st.release_detail + ')' : '') : 'no answer'}`);
+    const fresh = (await api('get', { id: cid })).commission;
+    const slice = fresh.media.find((m) => m.role === 'slice');
+    await api('replace_media', { commission_id: cid, expected_revision: fresh.revision, old_id: slice.id, new_id: S.files[2].mediaId, alt: 'Test fixture replacement' }).then(() => log(true, 'Photo replaced, link kept')).catch((e) => log(false, 'Replace: ' + e.message));
+    const undo = await api('rollback', { id: cid, action: 'replace_media' });
+    const back = (await api('get', { id: cid })).commission;
+    log(undo.ok && back.media.some((m) => m.id === slice.id), 'Undo restored the previous photo without touching other cakes');
+    await api('cleanup_staging', {}); log(true, 'Staging fixtures archived');
+    refreshAll();
+  } catch (e) { log(false, (e && e.message) || String(e)); }
+};
+
+/* --------------------------------------------------------------- boot */
+document.querySelectorAll('#saveDraftBtn,#publishBtn,#suggestBtn,#importBtn,#selfTestBtn,#missingBtn').forEach((b) => b.setAttribute('data-needs-conn', ''));
+route();
+const savedEnv = store.get('env', 'production');
+if (savedEnv === 'staging') { S.env = 'staging'; document.body.classList.add('staging'); document.querySelectorAll('.env button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.env === 'staging'))); }
+(async () => {
+  if (!window.claude || !window.claude.use) { setConn(false, 'Open this desk from Claude (claude.ai) to connect.'); showOffline({ message: 'Not running inside Claude.' }); return; }
+  S.mcp = await window.claude.use('mcp');
+  S.sample = await window.claude.use('sample');
+  if (!S.mcp) { setConn(false, 'Connector access isn’t available in this view.'); showOffline({ message: 'Open the desk on claude.ai or in the Claude app while signed in as a Selkie’s editor.' }); return; }
+  setConn(false, 'Connecting…');
+  await refreshAll();
+})();
+}
+</script>
+</body>
+</html>

@@ -10,7 +10,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build:analytics-test": "NEXT_PUBLIC_GTM_ID=GTM-TEST000 NEXT_PUBLIC_ANALYTICS_HOSTS=127.0.0.1 next build",
-    "test:e2e": "node tests/e2e/analytics.e2e.mjs"
+    "test:e2e": "node tests/e2e/analytics.e2e.mjs",
+    "test:e2e:cakes": "node tests/e2e/cakes.e2e.mjs",
+    "test:e2e:desk": "node tests/e2e/desk.smoke.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
