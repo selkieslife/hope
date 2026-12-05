@@ -134,18 +134,19 @@ label{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
       <label for="target">Where should these go?</label>
       <select id="target"><option value="">New cakes (suggest groups)</option></select>
       <div class="chips" style="margin-top:12px">
-        <button class="btn" id="suggestBtn" type="button" disabled>Suggest groups & tags</button>
+        <button class="btn" id="suggestBtn" type="button" disabled>Improve groups & tags with Claude</button>
         <button class="btn" id="newGroupBtn" type="button">Add an empty group</button>
       </div>
       <p class="small muted" id="suggestNote">Suggestions use the photos and your note. Ingredients, eggless status, allergens, names and locations are never guessed from a picture.</p>
     </div>
   </div>
   <div class="groups" id="groups"></div>
-  <div id="batchActions" style="display:none;margin-top:16px" class="card">
+  <div id="batchActions" style="display:none;margin-top:16px;position:sticky;bottom:8px;z-index:2;box-shadow:0 8px 24px -12px rgba(22,49,76,.45)" class="card">
     <div class="chips">
       <button class="btn" id="saveDraftBtn" type="button">Save draft</button>
       <button class="btn primary" id="publishBtn" type="button">Publish to selkies.in</button>
     </div>
+    <div id="whyDisabled" class="small muted" style="margin-top:8px"></div>
     <div id="batchStatus" class="status-line" style="margin-top:10px" aria-live="polite"></div>
   </div>
 </section>
@@ -233,18 +234,37 @@ function parseSql(res) {
   const row = Array.isArray(rows) ? rows[0] : rows;
   return row && 'r' in row ? row.r : row;
 }
+// Calls that are safe to repeat: the store ignores a chunk it already has,
+// resumes an upload by its client id and only ever reads for the rest.
+const SAFE_TO_RETRY = new Set(['status', 'list', 'get', 'thumbs', 'batch', 'begin_media', 'put_parts', 'media_status',
+  'kick', 'import_status', 'import_chunk', 'catalogue', 'missing_flavours', 'create_batch_if_none']);
+const TRANSIENT = new Set(['server_unavailable', 'upstream_error', 'rate_limited', 'cancelled', 'response_too_large_retry']);
+let lane = Promise.resolve();
 async function api(op, args = {}) {
   if (!S.mcp) throw { code: 'not_connected', message: 'The Supabase connector is not available in this view.' };
   const json = JSON.stringify(args);
   let tag = 'cd' + Math.random().toString(36).slice(2, 8);
   while (json.includes('$' + tag + '$')) tag += 'x';
-  const q = `select cake_desk.api('${op.replace(/[^a-z_]/g, '')}', $${tag}$${json}$${tag}$::jsonb) as r`;
-  let res;
-  try { res = await S.mcp.callTool(SERVER, 'execute_sql', { project_id: PROJECT, query: q }, { cache: false }); }
-  catch (e) { throw connErr(e); }
-  const r = parseSql(res);
-  if (!r || r.ok === false) throw (r && r.error) || { code: 'error', message: 'Unexpected reply' };
-  return r;
+  const q = `select cake_desk.api_v2('${op.replace(/[^a-z_0-9]/g, '')}', $${tag}$${json}$${tag}$::jsonb) as r`;
+  const tries = SAFE_TO_RETRY.has(op) ? 5 : 1;
+  for (let attempt = 1; ; attempt++) {
+    // One connector call at a time: parallel calls from one page get refused.
+    const turn = lane.then(() => S.mcp.callTool(SERVER, 'execute_sql', { project_id: PROJECT, query: q }, { cache: false }));
+    lane = turn.catch(() => {});
+    let res;
+    try { res = await turn; }
+    catch (e) {
+      const err = connErr(e);
+      if (attempt < tries && (TRANSIENT.has(err.code) || e.retryable)) {
+        await sleep(Math.max(e.retryAfterMs || 0, 1200 * 2 ** (attempt - 1)) + Math.random() * 400);
+        continue;
+      }
+      throw err;
+    }
+    const r = parseSql(res);
+    if (!r || r.ok === false) throw (r && r.error) || { code: 'error', message: 'Unexpected reply' };
+    return r;
+  }
 }
 function connErr(e) {
   const c = e && e.code;
@@ -365,9 +385,10 @@ async function prepare(f) {
 function b64(buf) { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 
 /* ------------------------------------------------------------- uploads */
+const CALL_BUDGET = 520000; // raw bytes per connector call (about 700 KB once encoded)
 async function upload(f) {
   f.state = 'uploading'; f.error = null; renderFiles();
-  const begin = await api('begin_media', { env: S.env, client_id: `${S.batch.id}:${f.sha}`, batch_id: S.batch.id, kind: f.kind,
+  const begin = await api('begin_media', { env: S.env, client_id: `${S.env}:${f.sha}`, batch_id: S.batch.id, kind: f.kind,
     sha256: f.sha, source_name: f.file.name, width: f.width, height: f.height, duration_s: f.duration || null,
     thumb_b64: b64(await f.thumb.blob.arrayBuffer()) });
   if (begin.duplicate) {
@@ -380,31 +401,37 @@ async function upload(f) {
   S.thumbs[f.mediaId] = URL.createObjectURL(f.thumb.blob);
   const received = begin.received || {};
   const total = Object.values(f.variants).reduce((n, v) => n + v.blob.size, 0);
+  // Cut every variant into parts, skip parts the store already has, then pack
+  // several parts into each call. The store finishes a variant when its last part lands.
+  const pending = [];
   let sent = 0;
   for (const [variant, v] of Object.entries(f.variants)) {
     const buf = await v.blob.arrayBuffer();
     const parts = Math.max(1, Math.ceil(buf.byteLength / CHUNK));
     const vsha = await sha256(buf);
-    const already = received[variant] || 0;
     for (let p = 0; p < parts; p++) {
       const slice = buf.slice(p * CHUNK, (p + 1) * CHUNK);
-      if (p >= already) {
-        await api('chunk', { media_id: f.mediaId, variant, mime: v.mime, parts, part: p, bytes: buf.byteLength, sha256: vsha,
-          width: v.width || null, height: v.height || null, b64: b64(slice) });
-      }
-      sent += slice.byteLength; f.progress = sent / total; renderFiles();
+      if (p < (received[variant] || 0)) { sent += slice.byteLength; continue; }
+      pending.push({ size: slice.byteLength, item: { media_id: f.mediaId, variant, mime: v.mime, parts, part: p, bytes: buf.byteLength,
+        sha256: vsha, width: v.width || null, height: v.height || null, slice } });
     }
-    const fin = await api('finish_variant', { media_id: f.mediaId, variant });
-    if (fin.ok === false) throw fin.error;
+  }
+  while (pending.length) {
+    const call = []; let size = 0;
+    while (pending.length && (!call.length || size + pending[0].size <= CALL_BUDGET)) { const x = pending.shift(); call.push(x); size += x.size; }
+    const items = call.map(({ item }) => { const { slice, ...rest } = item; return { ...rest, b64: b64(slice) }; });
+    const r = await api('put_parts', { items });
+    if (r.ok === false) throw r.error;
+    sent += size; f.progress = sent / total; renderFiles();
   }
   f.state = 'storing'; renderFiles();
   for (let i = 0; i < 60; i++) {
-    await sleep(i < 5 ? 1200 : 2500);
+    await sleep(i < 3 ? 2500 : 4000);
     const st = await api('media_status', { ids: [f.mediaId] });
     const m = st.media[0];
     if (m && m.status === 'stored') { f.state = 'stored'; renderFiles(); return; }
     if (m && m.status === 'failed') throw { message: m.error || 'The store rejected this file' };
-    if (i === 16 || i === 32) await api('kick', {});
+    if (i === 10 || i === 25) await api('kick', {});
   }
   throw { message: 'Still storing after several minutes. Press Retry to resume.' };
 }
@@ -412,22 +439,42 @@ const queue = [];
 let running = 0;
 function enqueue(f) { queue.push(f); pump(); }
 async function pump() {
-  while (running < 2 && queue.length) {
+  while (running < 1 && queue.length) {
     const f = queue.shift(); running++;
     (async () => {
       try {
         if (!f.variants) { f.state = 'preparing'; renderFiles(); await prepare(f); }
         await ensureBatch();
         await upload(f);
-      } catch (e) { f.state = 'failed'; f.error = (e && e.message) || String(e); }
-      finally { running--; renderFiles(); updateButtons(); pump(); }
+        autoGroup(f);
+      } catch (e) { f.state = 'failed'; f.error = ((e && e.message) || String(e)) + (e && e.code && e.code !== 'error' ? ` (${e.code})` : ''); }
+      finally { running--; renderFiles(); renderGroups(); updateButtons(); pump(); }
     })();
   }
 }
+let batchPromise = null;
 async function ensureBatch() {
   if (S.batch) return S.batch;
-  const r = await api('create_batch', { env: S.env, note: $('#note').value || null });
-  S.batch = r.batch; store.set('batch.' + S.env, S.batch.id); return S.batch;
+  batchPromise ??= api('create_batch', { env: S.env, note: $('#note').value || null })
+    .then((r) => { S.batch = r.batch; store.set('batch.' + S.env, S.batch.id); return S.batch; })
+    .finally(() => { batchPromise = null; });
+  return batchPromise;
+}
+// Every finished upload gets a draft group straight away, so Save and Publish
+// are always reachable; "Improve with Claude" can regroup and tag them later.
+function blankGroup(items, existingId = null) {
+  return { key: uid(), existingId, title: existingId ? '' : 'Untitled cake', occasions: [], formats: [], flavour: '', flavourLine: '', detail: '',
+    brief: '', notes: '', personal: false, personalOk: false, uncertain: [], items, state: 'new' };
+}
+function itemFor(f) {
+  return { key: f.key, mediaId: f.mediaId, kind: f.kind, role: f.kind === 'video' ? 'first_cut_video' : 'whole', alt: '', caption: '', features: [], uncertain: [], fx: 0.5, fy: 0.5 };
+}
+function autoGroup(f) {
+  if (!['stored', 'duplicate'].includes(f.state) || !f.mediaId) return;
+  if (S.groups.some((g) => g.items.some((i) => i.mediaId === f.mediaId))) return;
+  const target = $('#target').value || null;
+  const same = target && S.groups.find((g) => g.existingId === target && g.state !== 'saved');
+  if (same) same.items.push(itemFor(f)); else S.groups.push(blankGroup([itemFor(f)], target));
 }
 function addFiles(list) {
   for (const file of list) {
@@ -442,7 +489,7 @@ function renderFiles() {
     const st = { queued: 'Waiting', preparing: 'Resizing and removing metadata…', uploading: `Uploading ${Math.round((f.progress || 0) * 100)}%`,
       storing: 'Uploaded · saving to the store…', stored: 'Uploaded', duplicate: `Already in the store${f.dupOf ? ' (on “' + f.dupOf + '”)' : ''}: the existing copy will be used`, failed: 'Failed' }[f.state];
     return `<li class="file" data-key="${f.key}">
-      ${f.preview ? `<img src="${f.preview}" alt="">` : '<span class="thumb"></span>'}
+      ${f.preview ? `<img src="${f.preview}" alt="">` : S.thumbs[f.mediaId] ? `<img src="${esc(S.thumbs[f.mediaId])}" alt="">` : '<span class="thumb"></span>'}
       <div><div><b>${esc(f.file.name)}</b> <span class="small muted">${f.kind || ''}</span></div>
         <div class="small ${f.state === 'failed' ? '' : 'muted'}" style="${f.state === 'failed' ? 'color:var(--bad)' : ''}">${esc(st)}${f.error ? ': ' + esc(f.error) : ''}</div>
         ${f.warn ? `<div class="flag">${esc(f.warn)}</div>` : ''}
@@ -489,7 +536,7 @@ async function suggest() {
   } catch (e) {
     toast('Suggestions unavailable (' + ((e && e.code) || 'error') + '). Each photo starts as its own group; edit below.');
     applyPlan(null, ready, target);
-  } finally { btn.disabled = false; btn.textContent = 'Suggest groups & tags'; }
+  } finally { btn.disabled = false; btn.textContent = 'Improve groups & tags with Claude'; }
 }
 function applyPlan(plan, ready, target) {
   const groups = [];
@@ -576,7 +623,7 @@ function renderGroups() {
     </div>
     ${groupPreview(g)}
   </article>`).join('');
-  $('#batchActions').style.display = S.groups.length ? 'block' : 'none';
+  updateButtons();
 }
 function groupOf(el) { const k = el.closest('[data-g]')?.dataset.g; return S.groups.find((g) => g.key === k); }
 function itemOf(g, el) { const k = el.closest('[data-i]')?.dataset.i; return g && g.items.find((i) => i.key === k); }
@@ -586,6 +633,7 @@ $('#groups').addEventListener('input', (e) => {
   if (f) g[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   if (fi) { const it = itemOf(g, e.target); if (it) it[fi] = e.target.value; }
   if (f === 'title' || f === 'flavourLine' || f === 'detail') { const p = e.target.closest('.group').querySelector('.preview'); if (p) p.outerHTML = groupPreview(g); }
+  updateButtons();
 });
 $('#groups').addEventListener('change', (e) => {
   const g = groupOf(e.target); if (!g) return;
@@ -822,14 +870,34 @@ $('#flavourList').addEventListener('click', async (e) => {
 function updateButtons() {
   const anyReady = S.files.some((f) => f.state === 'stored' || f.state === 'duplicate');
   $('#suggestBtn').disabled = !S.connected || !anyReady || S.busy;
-  const ok = S.connected && !S.busy && S.groups.length && S.groups.every((g) => g.items.length);
+  $('#batchActions').style.display = S.groups.length || S.files.length ? 'block' : 'none';
+  const busyFiles = S.files.some((f) => ['queued', 'preparing', 'uploading', 'storing'].includes(f.state));
+  const problems = [...new Set(S.groups.flatMap(groupProblems))];
+  const ok = S.connected && !S.busy && S.groups.length && S.groups.every((g) => g.items.length) && !busyFiles && !problems.length;
   $('#saveDraftBtn').disabled = !ok; $('#publishBtn').disabled = !ok;
+  $('#publishBtn').textContent = S.env === 'production' ? 'Publish to selkies.in' : 'Publish to staging preview';
+  $('#whyDisabled').textContent = !S.connected ? 'Not connected to the catalogue yet.'
+    : busyFiles ? 'Waiting for uploads to finish…'
+    : !S.groups.length ? 'Add photos to start a draft.'
+    : problems.length ? 'Before saving, add: ' + problems.join(', ') + '.' : '';
 }
 function renderResume() {
-  const open = (S.list.open_batches || []).filter((b) => b.via === 'chat' || (b.plan && !S.batch));
-  $('#resume').innerHTML = open.slice(0, 3).map((b) => `<div class="notice">Batch from ${b.via === 'chat' ? 'a Claude chat' : 'an earlier session'} (${new Date(b.created_at).toLocaleString()}): “${esc(b.note || 'no note')}”. <button class="btn sm" type="button" data-resume="${b.id}">Continue this batch</button></div>`).join('');
+  const loose = (S.list.unassigned || []).filter((m) => m.status === 'stored' && !S.groups.some((g) => g.items.some((i) => i.mediaId === m.id)));
+  const looseHtml = loose.length ? `<div class="notice">${loose.length} uploaded photo${loose.length > 1 ? 's are' : ' is'} not on a cake yet (${esc(loose.map((m) => m.source_name || 'photo').join(', '))}). <button class="btn sm" type="button" data-loose>Add to this draft</button></div>` : '';
+  const open = (S.list.open_batches || []).filter((b) => b.via === 'chat');
+  $('#resume').innerHTML = looseHtml + open.slice(0, 3).map((b) => `<div class="notice">Batch from ${b.via === 'chat' ? 'a Claude chat' : 'an earlier session'} (${new Date(b.created_at).toLocaleString()}): “${esc(b.note || 'no note')}”. <button class="btn sm" type="button" data-resume="${b.id}">Continue this batch</button></div>`).join('');
 }
 $('#resume').addEventListener('click', async (e) => {
+  if (e.target.matches('[data-loose]')) {
+    const loose = (S.list.unassigned || []).filter((m) => m.status === 'stored');
+    for (const m of loose) {
+      if (S.files.some((f) => f.mediaId === m.id)) continue;
+      const f = { key: m.id, mediaId: m.id, file: { name: m.source_name || 'photo' }, kind: m.kind, state: 'stored', progress: 1 };
+      S.files.push(f); autoGroup(f);
+    }
+    await loadThumbs(loose.map((m) => m.id));
+    renderFiles(); renderGroups(); renderResume(); return;
+  }
   const id = e.target.dataset.resume; if (!id) return;
   const r = await api('batch', { id }); S.batch = r.batch; $('#note').value = r.batch.note || '';
   if (r.batch.plan && Array.isArray(r.batch.plan.groups)) { S.groups = r.batch.plan.groups; loadThumbs(S.groups.flatMap((g) => g.items.map((i) => i.mediaId)).filter(Boolean)).then(renderGroups); }
