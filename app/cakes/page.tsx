@@ -150,6 +150,8 @@ export default async function CakesPage() {
             Call now
           </a>
         </p>
+
+        <CakeFaqSchema />
       </section>
 
       <section className="section ground-pink cake-close">
@@ -179,5 +181,67 @@ export default async function CakesPage() {
 
       <CakeStickyBar />
     </CakeCatalogueProvider>
+  );
+}
+
+/**
+ * FAQPage markup for the "Good to know" accordion above. Keep this in sync
+ * with the <details> items there if their question or answer copy changes.
+ */
+function CakeFaqSchema() {
+  const faqs: { question: string; answer: string }[] = [
+    {
+      question: 'How much notice',
+      answer:
+        'Selected designs can be ready with 24 hours’ notice. Detailed and tiered cakes need longer, depending on the date, so tell us yours first.',
+    },
+    {
+      question: 'What size to order',
+      answer:
+        'For cream cakes we suggest starting at around 750 g. Tell us how many guests you’re expecting and we’ll recommend the size.',
+    },
+    {
+      question: 'Eggless and whole wheat',
+      answer: 'Our cakes are eggless, and a whole wheat version is available. Mention it when you message us.',
+    },
+    {
+      question: 'Collection',
+      answer: `From the café: ${site.address.line1}, ${site.address.line2}, ${site.address.locality} (${site.address.floorCue}).`,
+    },
+    {
+      question: 'Larger orders and venues',
+      answer:
+        'For orders of around 5 kg or more we can look at venues beyond Thane, once we’ve checked the venue and the date with you.',
+    },
+    {
+      question: 'How we confirm a cake',
+      answer:
+        'Send a reference picture straight to WhatsApp. We recommend a size from your guest count, then confirm the design, collection or delivery, and your quote privately in the same chat.',
+    },
+    {
+      question: 'Offices and events',
+      answer: 'Planning cakes for an office or a recurring event? Tell us about it on WhatsApp.',
+    },
+  ];
+
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${site.url}/cakes/#good-to-know`,
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
   );
 }
