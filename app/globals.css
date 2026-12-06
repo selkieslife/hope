@@ -356,20 +356,22 @@ img.plate {
   margin-bottom: 0;
 }
 
-/* A photo bled to the top edges of a .card, e.g. the /visit route-up steps.
-   Negative margins cancel the card's own padding on three sides so the
-   image reaches the card's border; object-fit crops without stretching,
-   and the manifest's width/height still reserve the space before the file
-   arrives. */
+/* A photo inside a .card, e.g. the /visit route-up steps. The HTML
+   width/height attributes on the <img> reserve its layout space (so the
+   page doesn't jump as it loads) but also map to an explicit CSS height --
+   and aspect-ratio has no effect once height is non-auto. height: auto
+   clears that so aspect-ratio and object-fit can actually crop the photo
+   instead of rendering it at its full raw pixel height. */
 .card__photo {
   display: block;
-  width: calc(100% + var(--space-5) * 2);
+  width: 100%;
+  height: auto;
   max-width: none;
-  margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-4);
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 12px 12px 0 0;
+  border-radius: 8px;
   background: var(--warm-grey);
+  margin-bottom: var(--space-4);
 }
 
 /* Country card: photo, item name and hook together (DEC W-04). */
