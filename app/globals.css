@@ -356,6 +356,22 @@ img.plate {
   margin-bottom: 0;
 }
 
+/* A photo bled to the top edges of a .card, e.g. the /visit route-up steps.
+   Negative margins cancel the card's own padding on three sides so the
+   image reaches the card's border; object-fit crops without stretching,
+   and the manifest's width/height still reserve the space before the file
+   arrives. */
+.card__photo {
+  display: block;
+  width: calc(100% + var(--space-5) * 2);
+  max-width: none;
+  margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-4);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 12px 12px 0 0;
+  background: var(--warm-grey);
+}
+
 /* Country card: photo, item name and hook together (DEC W-04). */
 .country-card {
   display: block;
