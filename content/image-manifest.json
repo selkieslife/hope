@@ -30,5 +30,61 @@
   "/img/products/tiramisu.webp": {
     "width": 619,
     "height": 406
+  },
+  "/img/visit/step-1-aromas.webp": {
+    "width": 1086,
+    "height": 1448,
+    "variants": [
+      {
+        "src": "/img/visit/step-1-aromas-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/visit/step-1-aromas.webp",
+        "width": 1086
+      }
+    ]
+  },
+  "/img/visit/step-2-lift-lobby.webp": {
+    "width": 1200,
+    "height": 1600,
+    "variants": [
+      {
+        "src": "/img/visit/step-2-lift-lobby-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/visit/step-2-lift-lobby.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "/img/visit/step-3-poptates.webp": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "src": "/img/visit/step-3-poptates-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/visit/step-3-poptates.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/img/visit/step-4-storefront.webp": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "src": "/img/visit/step-4-storefront-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/visit/step-4-storefront.webp",
+        "width": 960
+      }
+    ]
   }
 }

@@ -29,18 +29,42 @@ export default function VisitPage() {
     {
       title: 'Start at the screen by Aromas',
       body: 'Ground floor, in the garden area. The tall vertical screen is ours — if gelato is playing, you are in the right place.',
+      image: '/img/visit/step-1-aromas.webp',
+      imageAlt:
+        "Ground-floor walkway near Aromas at The Walk, Hiranandani Estate, Thane — the start of the walk up to Selkie's",
+      imageWidth: 1086,
+      imageHeight: 1448,
+      imageSrcSet: '/img/visit/step-1-aromas-800.webp 800w, /img/visit/step-1-aromas.webp 1086w',
     },
     {
       title: 'Take the stairs or lift to the first floor',
       body: 'Either works. The lift comes out on the same side.',
+      image: '/img/visit/step-2-lift-lobby.webp',
+      imageAlt: 'Lift and stairs lobby at The Walk, Hiranandani Estate, Thane, up to the first floor',
+      imageWidth: 1200,
+      imageHeight: 1600,
+      imageSrcSet:
+        '/img/visit/step-2-lift-lobby-800.webp 800w, /img/visit/step-2-lift-lobby.webp 1200w',
     },
     {
       title: 'Turn towards PopTates and keep going',
       body: 'Most people stop here, because the floor looks like it ends at PopTates and Doolally. It does not.',
+      image: '/img/visit/step-3-poptates.webp',
+      imageAlt:
+        'First-floor walkway past PopTates at The Walk, Hiranandani Estate, Thane, continuing on towards Selkie’s',
+      imageWidth: 960,
+      imageHeight: 1280,
+      imageSrcSet: '/img/visit/step-3-poptates-800.webp 800w, /img/visit/step-3-poptates.webp 960w',
     },
     {
       title: 'We are just past them, on the left',
       body: 'Opposite PopTates. Look for the Selkie’s shopfront.',
+      image: '/img/visit/step-4-storefront.webp',
+      imageAlt: "Selkie's Café shopfront, first floor, The Walk, Hiranandani Estate, Thane",
+      imageWidth: 960,
+      imageHeight: 1280,
+      imageSrcSet:
+        '/img/visit/step-4-storefront-800.webp 800w, /img/visit/step-4-storefront.webp 960w',
     },
   ];
 
@@ -86,8 +110,18 @@ export default function VisitPage() {
           <ol className="cards" style={{ counterReset: 'step' }}>
             {steps.map((step, i) => (
               <li className="card" key={step.title}>
-                {/* Route photos go here, one per step, once shot. Until then
-                    the card is text-only rather than showing an empty plate. */}
+                <img
+                  className="card__photo"
+                  src={step.image}
+                  alt={step.imageAlt}
+                  width={step.imageWidth}
+                  height={step.imageHeight}
+                  srcSet={step.imageSrcSet}
+                  sizes="(max-width: 40rem) 100vw, 22rem"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                />
                 <h3>
                   {i + 1}. {step.title}
                 </h3>
