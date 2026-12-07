@@ -146,6 +146,8 @@ export default function VisitPage() {
       <section className="section wrap">
         <VisitBlock heading="Hours, map and contact" />
         <p className="meta" style={{ marginTop: '1rem' }}>
+          Bringing a dog? <Link href="/pet-friendly">Where dogs can sit →</Link>
+          <br />
           Booking for a group? <Link href="/parties">Private gatherings →</Link>
         </p>
       </section>
