@@ -134,12 +134,19 @@ export const site = {
     /** Confirmed by Aurum, 7 Dec 2026. */
     gstInvoice: true as boolean | null,
     /**
-     * A monitored mailbox. Procurement teams will not transact on WhatsApp
-     * alone. Worth moving to an address on the selkies.in domain when one
-     * exists: a buyer comparing vendors reads a free mailbox as a smaller
-     * operation, and a published address gets scraped.
+     * A monitored mailbox, on the selkies.in domain.
+     *
+     * Held empty on purpose (Aurum, 7 Dec 2026). A personal Gmail address was
+     * published here for about half an hour and taken down: a procurement
+     * team comparing vendors reads a free mailbox as a smaller operation, and
+     * a published address gets scraped within days.
+     *
+     * The page leaves the row out while this is null, so the only written
+     * route in is WhatsApp. That is a real gap for a buyer whose employer
+     * will not transact over WhatsApp -- fill this in as soon as there is an
+     * address on the domain.
      */
-    email: 'aham.brahmasmi.mumbai@gmail.com' as string | null,
+    email: null as string | null,
     /**
      * Where we have actually delivered, not where we would like to. Powai and
      * Goregaon are the December 2026 corporate order; anywhere else is an
