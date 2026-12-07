@@ -127,16 +127,25 @@ export const site = {
    * Aurum to fill before this page earns its enquiries.
    */
   b2b: {
-    /** e.g. '25 boxes'. */
-    minimumOrder: null as string | null,
-    /** e.g. '7 working days for 100+ boxes'. */
+    /** Order value, not a box count: Aurum, 7 Dec 2026. */
+    minimumOrder: 'Rs 5,000' as string | null,
+    /** Still to confirm. e.g. '7 working days for 100+ boxes'. */
     leadTime: null as string | null,
-    /** true once GST invoicing is confirmed in writing. */
-    gstInvoice: null as boolean | null,
-    /** A monitored mailbox. Procurement teams will not transact on WhatsApp alone. */
-    email: null as string | null,
-    /** Cities delivered to so far. Powai is the JPMorgan delivery, 2 Dec 2026. */
-    deliversTo: ['Thane', 'Mumbai (including Powai, Andheri and BKC on request)'],
+    /** Confirmed by Aurum, 7 Dec 2026. */
+    gstInvoice: true as boolean | null,
+    /**
+     * A monitored mailbox. Procurement teams will not transact on WhatsApp
+     * alone. Worth moving to an address on the selkies.in domain when one
+     * exists: a buyer comparing vendors reads a free mailbox as a smaller
+     * operation, and a published address gets scraped.
+     */
+    email: 'aham.brahmasmi.mumbai@gmail.com' as string | null,
+    /**
+     * Where we have actually delivered, not where we would like to. Powai and
+     * Goregaon are the December 2026 corporate order; anywhere else is an
+     * honest "ask us" rather than an implied route we have never run.
+     */
+    deliversTo: ['Thane', 'Mumbai — Powai and Goregaon delivered, elsewhere on request'],
   },
 
   nav: [

@@ -86,10 +86,10 @@ export default function OfficeSnackBoxesPage() {
         <h2>Who we have done this for</h2>
         <p>
           In December 2026 we baked, packed and delivered a bulk savoury snack
-          order to the Powai office of a global investment bank — portioned per
-          head, labelled, and delivered to a single dock slot on the morning it
-          was needed. It is the order we point to when an office asks whether
-          we can work to their scale and their timings.
+          order to the Powai and Goregaon offices of a global investment bank —
+          portioned per head, labelled, and delivered to each site on the
+          morning it was needed. It is the order we point to when an office
+          asks whether we can work to their scale and their timings.
         </p>
         <p className="meta">
           Named references on request. We do not publish a client&rsquo;s name
