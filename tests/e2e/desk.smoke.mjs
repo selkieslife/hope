@@ -26,8 +26,7 @@ await page.addInitScript(() => {
       case 'list': return { ok: true, commissions: [], unassigned: [], flavours: [{ slug: 'chocolate', name: 'Chocolate', revision: 1, egg: 'eggless', wholewheat: 'unknown', approved: true }], hero: null, open_batches: [] };
       case 'create_batch': return { ok: true, batch: { id: 'b1', note: a.note } };
       case 'begin_media': { const id = 'm' + (++n); media[id] = { id, status: 'uploading' }; return { ok: true, media: { id } }; }
-      case 'chunk': return { ok: true, received: 1 };
-      case 'finish_variant': return { ok: true, status: 'queued' };
+      case 'put_parts': return { ok: true, results: a.items.map((i) => ({ variant: i.variant, part: i.part, finished: true })) };
       case 'media_status': return { ok: true, media: a.ids.map((id) => ({ id, status: 'stored' })) };
       case 'save_commission': return { ok: true, commission: { id: 'c1', revision: 1, media: [] } };
       case 'assign_media': return { ok: true, commission: { id: 'c1', revision: 2, media: [] } };
@@ -36,9 +35,16 @@ await page.addInitScript(() => {
   };
   window.claude = { use: async (name) => name === 'mcp' ? {
     callTool: async (server, tool, input) => {
-      const m = /cake_desk\.api\('([a-z_]+)', \$(cd\w+)\$([\s\S]*)\$\2\$::jsonb\) as r$/.exec(input.query);
+      window.__inflight = (window.__inflight || 0) + 1;
+      window.__maxInflight = Math.max(window.__maxInflight || 0, window.__inflight);
+      await new Promise((r) => setTimeout(r, 20));
+      const m = /cake_desk\.api_v2\('([a-z_0-9]+)', \$(cd\w+)\$([\s\S]*)\$\2\$::jsonb\) as r$/.exec(input.query);
       const args = JSON.parse(m[3]);
-      calls.push({ server, tool, op: m[1], bytes: JSON.stringify(input).length, args: m[1] === 'chunk' ? { ...args, b64: args.b64.length } : args });
+      // The first put_parts call fails once with a transient connector error, as the real bridge sometimes does.
+      if (m[1] === 'put_parts' && !window.__failedOnce) { window.__failedOnce = true; window.__inflight--; throw { code: 'server_unavailable', message: 'flaky', retryable: true }; }
+      calls.push({ server, tool, op: m[1], bytes: JSON.stringify(input).length,
+        args: m[1] === 'put_parts' ? { items: args.items.map((i) => ({ ...i, b64: i.b64.length })) } : args });
+      window.__inflight--;
       return reply(handle(m[1], args));
     } } : null };
 });
@@ -48,22 +54,29 @@ await page.waitForFunction(() => document.querySelector('#conn').textContent.inc
 // A JPEG with GPS EXIF must come out without it.
 const jpeg = path.resolve('tests/e2e/fixtures/cakes/whole.jpg');
 const buf = (p, name, mimeType) => ({ name, mimeType, buffer: fs.readFileSync(p) });
-await page.setInputFiles('#picker', [buf(jpeg, 'whole.jpg', 'image/jpeg'), buf(path.resolve('tests/e2e/fixtures/cakes/cut.webm'), 'cut.webm', 'video/webm'), { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }]);
+await page.setInputFiles('#picker', [buf(jpeg, 'whole.jpg', 'image/jpeg'), buf(path.resolve('tests/e2e/fixtures/cakes/slice.jpg'), 'slice.jpg', 'image/jpeg'), buf(path.resolve('tests/e2e/fixtures/cakes/tiered.jpg'), 'tiered.jpg', 'image/jpeg'), buf(path.resolve('tests/e2e/fixtures/cakes/cut.webm'), 'cut.webm', 'video/webm'), { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }]);
 await page.waitForFunction(() => [...document.querySelectorAll('.file')].every((li) => /Uploaded Remove|Failed/.test(li.textContent.replace(/\s+/g, ' '))), null, { timeout: 60000 });
 const fileStates = await page.$$eval('.file', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
 const calls = await page.evaluate(() => window.__calls);
-const chunks = calls.filter((c) => c.op === 'chunk');
-assert.ok(chunks.every((c) => c.bytes < 1024 * 1024), 'a connector call exceeded 1 MiB');
-const variants = new Set(chunks.map((c) => c.args.variant));
+const puts = calls.filter((c) => c.op === 'put_parts');
+assert.ok(calls.every((c) => c.bytes < 1024 * 1024), 'a connector call exceeded 1 MiB');
+const items = puts.flatMap((c) => c.args.items);
+const variants = new Set(items.map((c) => c.variant));
 for (const v of ['master', 'w1600', 'w960', 'w480', 'og', 'video', 'poster']) assert.ok(variants.has(v), 'missing variant ' + v);
-assert.ok(chunks.filter((c) => c.args.variant === 'w480').every((c) => Math.max(c.args.width, c.args.height) <= 480));
+assert.ok(items.filter((c) => c.variant === 'w480').every((c) => Math.max(c.width, c.height) <= 480));
+assert.equal(await page.evaluate(() => window.__maxInflight), 1, 'connector calls overlapped');
+assert.equal(calls.filter((c) => c.op === 'create_batch').length, 1, 'more than one batch for one drop');
+assert.equal(fileStates.filter((s) => /Uploaded Remove/.test(s)).length, 4, 'all four photos/clips should upload');
+console.log('connector calls for 4 uploads:', calls.length, '(put_parts:', puts.length + ')');
 assert.ok(fileStates.some((s) => /notes\.txt.*Failed/.test(s)), 'text file was not rejected');
 
-await page.click('#suggestBtn');
-await page.waitForSelector('.group');
-assert.equal(await page.locator('.group').count(), 2, 'expected a group per uploaded item when suggestions are unavailable');
-await page.fill('.group >> nth=0 >> [data-if=alt]', 'Test fixture whole cake');
-await page.fill('.group >> nth=1 >> [data-if=alt]', 'Test fixture clip');
+// Groups exist without asking for suggestions, and Publish is on screen.
+assert.equal(await page.locator('.group').count(), 4, 'expected a draft group per upload');
+assert.ok(await page.locator('#publishBtn').isVisible(), 'publish button hidden');
+assert.ok(await page.locator('#publishBtn').isDisabled(), 'publish should wait for alt text');
+assert.match(await page.locator('#whyDisabled').innerText(), /alt text/);
+for (let i = 0; i < 4; i++) await page.fill(`.group >> nth=${i} >> [data-if=alt]`, 'Test fixture ' + i);
+assert.ok(await page.locator('#publishBtn').isEnabled(), 'publish should be enabled');
 await page.click('#saveDraftBtn');
 await page.waitForFunction(() => /draft/.test(document.querySelector('#batchStatus').textContent));
 const after = await page.evaluate(() => window.__calls.map((c) => c.op));
