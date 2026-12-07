@@ -10,12 +10,28 @@ export const site = {
   name: "Selkie's",
   /** Preferred host. Every canonical, sitemap entry and schema @id hangs off this. */
   url: 'https://www.selkies.in',
-  /** Home <title>; keep the search words in, per the GBP and SEO work. */
-  titleSuffix: "Selkie's Café & Bakery | Hiranandani Estate, Thane West",
+  /**
+   * Home <title>. SEO audit, 7 Dec 2026: the old title led with the brand
+   * name, which only wins searches that already name Selkie's. This leads
+   * with the category and the place, which is what a stranger types.
+   */
+  titleSuffix: "World Café & Bakery in Hiranandani Estate, Thane | Selkie's",
   tagline: 'Travel the world, one bite at a time.',
-  /** One line that answers "what is this" for a stranger. */
+  /**
+   * The home H1. Kept apart from the tagline: the audit found the H1 was the
+   * tagline, so the page's main heading carried no search words at all.
+   */
+  h1: 'A world café and bakery at The Walk, Hiranandani Estate',
+  /**
+   * One line that answers "what is this" for a stranger.
+   *
+   * Positioning note, 7 Dec 2026: Selkie's is a world café, all day -- not a
+   * dessert shop. Savouries lead the daytime (the barista hours are still
+   * being set), desserts carry the late evening, and the terrace is the
+   * reason a neighbour comes at 4pm rather than 10pm.
+   */
   oneLiner:
-    'Desserts, bakes and coffee from around the world, baked here in Hiranandani Estate.',
+    'Savouries and coffee from 8:30am, world desserts and bakes till late, dogs welcome on the terrace — all baked here in Hiranandani Estate.',
 
   address: {
     /** Matches the Google Business Profile listing (Shop 1023, Castalia CHS). */
@@ -66,6 +82,62 @@ export const site = {
     'https://www.zomato.com/mumbai/selkies-hiranandani-estate-thane-west-thane',
     'https://www.swiggy.com/city/mumbai/selkies-kasarwadawali-thane-west-rest1094867',
   ],
+
+  /**
+   * Neighbourhoods and roads Selkie's actually draws from, in the owner's
+   * own priority order (7 Dec 2026). Used by schema `areaServed`.
+   *
+   * This widens who Google understands the business serves. It does NOT
+   * widen Map Pack reach, which ranks on distance from the searcher -- see
+   * the "Limits" section of the positioning note. No neighbourhood landing
+   * pages: the audit decided against them.
+   */
+  areaServed: [
+    'Hiranandani Estate, Thane West',
+    'Patlipada, Thane West',
+    'Brahmand, Thane West',
+    'Manpada, Thane West',
+    'Ghodbunder Road, Thane West',
+    'Majiwada, Thane',
+    'Thane West',
+  ],
+
+  /**
+   * Amenities, as house rules actually allow them (Aurum, 7 Dec 2026):
+   * dogs in the outdoor seating overlooking the park, water bowls on
+   * request. Never claim to be "the only" dog-friendly café at The Walk --
+   * Doolally markets itself as pet-friendly too.
+   */
+  amenities: [
+    { name: 'Dogs allowed (outdoor seating)', value: true },
+    { name: 'Outdoor seating', value: true },
+    { name: 'Dine-in', value: true },
+    { name: 'Takeaway', value: true },
+  ],
+
+  /**
+   * The terms a corporate buyer checks before they will send an enquiry.
+   *
+   * SEO audit, 7 Dec 2026: B2B trust scored 2/10 because the gifting pages
+   * state none of these. They are left null rather than guessed -- the page
+   * renders only the ones that are filled in, the same rule /cakes/ follows
+   * for unpublished cakes. A guessed minimum order or lead time is worse
+   * than a missing one: a buyer plans around it and then we miss it.
+   *
+   * Aurum to fill before this page earns its enquiries.
+   */
+  b2b: {
+    /** e.g. '25 boxes'. */
+    minimumOrder: null as string | null,
+    /** e.g. '7 working days for 100+ boxes'. */
+    leadTime: null as string | null,
+    /** true once GST invoicing is confirmed in writing. */
+    gstInvoice: null as boolean | null,
+    /** A monitored mailbox. Procurement teams will not transact on WhatsApp alone. */
+    email: null as string | null,
+    /** Cities delivered to so far. Powai is the JPMorgan delivery, 2 Dec 2026. */
+    deliversTo: ['Thane', 'Mumbai (including Powai, Andheri and BKC on request)'],
+  },
 
   nav: [
     { href: '/menu', label: 'World Menu' },

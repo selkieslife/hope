@@ -19,6 +19,9 @@ export function pageTypeFor(pathname: string): PageType {
   if (p === '/cakes/') return 'custom_cakes';
   if (p === '/gifting/corporate/') return 'gifting';
   if (p === '/gifting/events/') return 'event_supply';
+  if (p === '/gifting/office-snack-boxes/') return 'office_snack_boxes';
+  if (p === '/parties/') return 'parties';
+  if (p === '/pet-friendly/') return 'pet_friendly';
   if (isHopRoute(pathname)) return 'qr_hop';
   return 'other';
 }
@@ -28,7 +31,13 @@ export function pageTypeFor(pathname: string): PageType {
  * Pages that are neither (QR hops, 404) carry no audience_context.
  */
 export function audienceFor(pageType: PageType): AudienceContext | undefined {
-  if (pageType === 'gifting' || pageType === 'event_supply') return 'commercial';
+  if (
+    pageType === 'gifting' ||
+    pageType === 'event_supply' ||
+    pageType === 'office_snack_boxes'
+  ) {
+    return 'commercial';
+  }
   if (pageType === 'qr_hop' || pageType === 'other') return undefined;
   return 'retail';
 }

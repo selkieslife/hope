@@ -418,8 +418,14 @@ img.plate {
 }
 
 .layer__label {
-  font-size: 0.72rem;
+  /* Changed from <p> to <h2> on 7 Dec 2026 so dish pages have a heading
+     outline (the audit found none). These four lines keep the old look:
+     without them the h2 rule above would make it a large serif heading. */
+  font-family: 'Karla', system-ui, sans-serif;
+  font-weight: 500;
+  line-height: 1.4;
   letter-spacing: 0.16em;
+  font-size: 0.72rem;
   text-transform: uppercase;
   color: var(--ink-faint);
   margin: 0 0 var(--space-3);
@@ -539,6 +545,29 @@ img.plate {
 }
 
 .facts span:last-child {
+  text-align: right;
+}
+
+.facts--dish {
+  display: block;
+}
+
+.facts--dish > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+.facts--dish dt {
+  color: var(--ink-soft);
+  flex: 0 0 auto;
+}
+
+.facts--dish dd {
+  margin: 0;
   text-align: right;
 }
 
@@ -688,8 +717,19 @@ html:not([data-mode='cafe']) .only-cafe {
 }
 
 .home-hero__title {
-  font-size: clamp(2.4rem, 8vw, 4.2rem);
-  line-height: 1.04;
+  /* Cap lowered 7 Dec 2026: the H1 now carries the category and the place
+     instead of the three-word tagline, so 4.2rem overflowed on desktop. */
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.06;
+  margin-bottom: var(--space-3);
+}
+
+/* The tagline, demoted from H1 to the line beneath it. */
+.home-hero__tagline {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+  font-style: italic;
+  color: var(--ink-soft);
   margin-bottom: var(--space-4);
 }
 

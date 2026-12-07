@@ -17,9 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const catalogue = await loadCakeCatalogue();
   const share = catalogue.hero?.front ?? catalogue.commissions[0]?.media.find((m) => m.src.og);
   return pageMeta({
-    title: 'Custom Birthday & Celebration Cakes in Thane | Selkie’s',
+    // "Eggless" is in the title because every cake is eggless -- the owner
+    // confirmed the rate card on 7 Dec 2026, so this is no longer "on
+    // request". It is the qualifier most Thane cake searches carry.
+    title: 'Eggless Custom Birthday & Celebration Cakes in Thane | Selkie’s',
     description:
-      'Explore custom cakes made by Selkie’s in Hiranandani Estate, Thane West. See recent designs, discover flavours and check your date on WhatsApp.',
+      'Eggless custom cakes made by Selkie’s in Hiranandani Estate, Thane West, with whole-wheat and ragi-gur options. See recent designs, discover flavours and check your date on WhatsApp.',
     path: '/cakes/',
     // A real cake from the catalogue when one is published (JPEG, which
     // WhatsApp previews reliably); otherwise the site's default card.
@@ -48,7 +51,7 @@ export default async function CakesPage() {
         <div className="wrap cake-hero__grid">
           <div className="cake-hero__copy">
             <p className="eyebrow">Hiranandani Estate · Thane West</p>
-            <h1 className="home-hero__title">Custom cakes in Thane</h1>
+            <h1 className="home-hero__title">Eggless custom cakes in Thane</h1>
             <p className="lede">
               A favourite flavour, a photo you’ve saved, a detail only they’d recognise. Tell us who the cake is for and
               when you need it. We’ll help you choose the flavour, size and finish.
