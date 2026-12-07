@@ -1,13 +1,20 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { pageMeta } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { VisitBlock } from '@/components/VisitBlock';
 import { trackClick } from '@/lib/analytics/attrs';
 
+/**
+ * Retargeted 7 Dec 2026 (SEO audit, cluster B). Selkie's is open to midnight
+ * on weeknights and 1am Friday to Sunday, while the cafés around it close at
+ * 11 to 11:30pm. "Open late" is the one thing this page can win on that the
+ * neighbours cannot copy, so it goes in the title.
+ */
 export const metadata: Metadata = pageMeta({
-  title: "Visit Selkie's Café | The Walk, Hiranandani Estate, Thane",
+  title: "Café Open Late in Hiranandani Estate, Thane | Selkie's at The Walk",
   description:
-    "Find Selkie's at Shop 1023, first floor of The Walk, Hiranandani Estate, Thane West. Open Google Maps and follow the route past PopTates.",
+    "Selkie's is open 8:30am to midnight, and to 1am Friday to Sunday, on the first floor of The Walk, Hiranandani Estate, Thane West. Follow the photographed route past PopTates.",
   path: '/visit/',
 });
 
@@ -72,11 +79,15 @@ export default function VisitPage() {
     <>
       <section className="section wrap">
         <p className="eyebrow">Find us</p>
-        <h1>Visit Selkie&rsquo;s at The Walk, Hiranandani Estate</h1>
+        <h1>
+          Visit Selkie&rsquo;s at The Walk, Hiranandani Estate — open late
+        </h1>
         <p className="lede">
-          First floor. Keep walking past PopTates. Selkie&rsquo;s is at the far
-          end of the first floor at The Walk — the floor looks like it stops at
-          PopTates and Doolally, and that is the bit that catches everyone out.
+          Savouries and coffee from 8:30am, desserts till midnight, and till
+          1am on Friday, Saturday and Sunday. First floor. Keep walking past
+          PopTates. Selkie&rsquo;s is at the far end of the first floor at The
+          Walk — the floor looks like it stops at PopTates and Doolally, and
+          that is the bit that catches everyone out.
         </p>
         <div className="actions">
           <a
@@ -134,6 +145,9 @@ export default function VisitPage() {
 
       <section className="section wrap">
         <VisitBlock heading="Hours, map and contact" />
+        <p className="meta" style={{ marginTop: '1rem' }}>
+          Booking for a group? <Link href="/parties">Private gatherings →</Link>
+        </p>
       </section>
 
       <section className="section ground-pink">

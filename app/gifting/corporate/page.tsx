@@ -16,9 +16,9 @@ import { categoryValue, countryValue } from '@/lib/analytics/schema';
  * is a page with its own title and description rather than a section anchor.
  */
 export const metadata: Metadata = pageMeta({
-  title: "Corporate Gift Hampers in Thane | Selkie's Bakery",
+  title: "Corporate Gifting & Gift Hampers in Thane & Mumbai | Selkie's",
   description:
-    'Planning festive gifts for employees or clients in Thane or Mumbai? Share your box count, delivery locations and date with Selkie’s for a tailored quote.',
+    'Corporate gifting from Selkie’s bakery in Thane: client and employee hampers, festive boxes and office snack boxes, with GST invoicing and bulk delivery across Thane and Mumbai.',
   path: '/gifting/corporate/',
 });
 
@@ -29,7 +29,7 @@ export default function CorporateGiftingPage() {
     <>
       <section className="section wrap">
         <p className="eyebrow">Gifting &amp; Catering</p>
-        <h1>Corporate gift hampers from our Thane bakery</h1>
+        <h1>Corporate gifting and gift hampers from our Thane bakery</h1>
         <p className="lede">
           Boxes worth putting your name on. Client gifts, team thank-yous and festive hampers, packed with the
           same bakes we sell over the counter. Tell us the number and the

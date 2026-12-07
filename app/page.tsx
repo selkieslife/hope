@@ -19,7 +19,7 @@ import { trackExposure } from '@/lib/analytics/attrs';
 export const metadata: Metadata = pageMeta({
   title: site.titleSuffix,
   description:
-    'Explore Japanese cream puffs, tiramisu, artisan breads and coffee at Selkie’s, on the first floor of The Walk in Hiranandani Estate, Thane West.',
+    'Savouries and coffee from 8:30am, Japanese cream puffs, tiramisu and artisan breads till late. Selkie’s is on the first floor of The Walk, Hiranandani Estate, Thane West.',
   path: '/',
 });
 
@@ -105,7 +105,8 @@ export default function Home() {
         <div className="wrap home-hero__grid">
           <div>
             <p className="eyebrow">The Walk, Hiranandani Estate, Thane</p>
-            <h1 className="home-hero__title">{site.tagline}</h1>
+            <h1 className="home-hero__title">{site.h1}</h1>
+            <p className="home-hero__tagline">{site.tagline}</p>
             <p className="lede">{site.oneLiner}</p>
             <div className="actions">
               <Link className="btn btn--primary" href="/menu">
@@ -166,6 +167,12 @@ export default function Home() {
               <h3>Weddings &amp; events</h3>
             </Link>
             <p>Desserts and breads, supplied to your event.</p>
+          </li>
+          <li className="card">
+            <Link href="/parties">
+              <h3>Private gatherings</h3>
+            </Link>
+            <p>Birthdays, kitty parties and workshops, hosted upstairs.</p>
           </li>
         </ul>
       </section>

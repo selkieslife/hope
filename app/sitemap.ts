@@ -9,7 +9,16 @@ export const dynamic = 'force-static';
  * noindex redirects and stay out.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const core = ['/', '/visit/', '/menu/', '/cakes/', '/gifting/corporate/', '/gifting/events/'];
+  const core = [
+    '/',
+    '/visit/',
+    '/menu/',
+    '/cakes/',
+    '/parties/',
+    '/gifting/corporate/',
+    '/gifting/office-snack-boxes/',
+    '/gifting/events/',
+  ];
   return [
     ...core.map((path) => ({ url: `${site.url}${path}` })),
     ...allProducts().map((p) => ({ url: `${site.url}/menu/${p.slug}/` })),

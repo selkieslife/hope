@@ -1,15 +1,20 @@
 import Link from 'next/link';
 
 /**
- * Two pages, one tap apart.
+ * Three pages, one tap apart.
  *
  * Corporate gifting and event supply are separate pages so each can be
  * forwarded with its own preview, but a buyer who lands on the wrong one
  * should not have to go back to the nav to find the right one.
  */
-export function GiftingTabs({ current }: { current: 'corporate' | 'events' }) {
+export function GiftingTabs({
+  current,
+}: {
+  current: 'corporate' | 'events' | 'snack-boxes';
+}) {
   const tabs = [
     { href: '/gifting/corporate', label: 'Corporate gifting', key: 'corporate' },
+    { href: '/gifting/office-snack-boxes', label: 'Office snack boxes', key: 'snack-boxes' },
     { href: '/gifting/events', label: 'Weddings & events', key: 'events' },
   ] as const;
 

@@ -110,6 +110,18 @@ export function Footer() {
           </p>
         </div>
         <div>
+          <strong>More</strong>
+          <p className="meta" style={{ marginTop: '0.5rem' }}>
+            <Link href="/cakes">Custom cakes</Link>
+            <br />
+            <Link href="/parties">Private gatherings</Link>
+            <br />
+            <Link href="/gifting/office-snack-boxes">Office snack boxes</Link>
+            <br />
+            <Link href="/gifting/events">Weddings &amp; events</Link>
+          </p>
+        </div>
+        <div>
           <strong>Order in</strong>
           {/* Aggregators live here and on Visit, never in the nav: Google is
               the footfall channel and wiring delivery into it converts walk-in
@@ -163,7 +175,7 @@ export function BusinessSchema() {
     name: site.name,
     alternateName: 'Selkie’s Café & Bakery',
     description:
-      'A café and bakery at The Walk in Hiranandani Estate, Thane West, serving international desserts, artisan breads and coffee, and making custom celebration cakes.',
+      'A world café and bakery at The Walk in Hiranandani Estate, Thane West. Savouries and coffee from 8:30am, international desserts and artisan breads till late, dogs welcome in the outdoor seating, and custom eggless celebration cakes to order.',
     url: `${site.url}/`,
     logo: `${site.url}/img/logo.png`,
     image: [
@@ -172,7 +184,54 @@ export function BusinessSchema() {
       `${site.url}/img/products/tiramisu.webp`,
     ],
     telephone: site.phone,
-    servesCuisine: ['Bakery', 'Desserts', 'Coffee'],
+    /**
+     * The audit scored "Map Pack" 3/10 and found Selkie's absent on 12 of 15
+     * money keywords. priceRange and servesCuisine are the two properties a
+     * café is most often judged incomplete on; both are honest here (no
+     * figures, matching the no-prices decision).
+     */
+    priceRange: '₹₹',
+    servesCuisine: ['Bakery', 'Desserts', 'Coffee', 'Sandwiches', 'Savouries'],
+    /** Neighbourhoods, not a Map Pack lever -- see lib/site.ts. */
+    areaServed: site.areaServed.map((name) => ({ '@type': 'Place', name })),
+    amenityFeature: site.amenities.map((a) => ({
+      '@type': 'LocationFeatureSpecification',
+      name: a.name,
+      value: a.value,
+    })),
+    /**
+     * The three commercial journeys the site actually has a page for. Each
+     * points at that page, so the offer is verifiable rather than asserted.
+     */
+    makesOffer: [
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Custom celebration cakes',
+          serviceType: 'Custom cake baking',
+          url: `${site.url}/cakes/`,
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Corporate gifting and office snack boxes',
+          serviceType: 'Corporate gifting',
+          url: `${site.url}/gifting/corporate/`,
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Private gatherings, kitty parties and workshops',
+          serviceType: 'Private event hosting',
+          url: `${site.url}/parties/`,
+        },
+      },
+    ],
     address: {
       '@type': 'PostalAddress',
       streetAddress: `${site.address.line1}, ${site.address.line2}`,
@@ -186,15 +245,39 @@ export function BusinessSchema() {
       latitude: site.geo.latitude,
       longitude: site.geo.longitude,
     },
-    containedInPlace: { '@type': 'Place', name: 'The Walk, Hiranandani Estate' },
+    containedInPlace: {
+      '@type': 'ShoppingCenter',
+      name: 'The Walk, Hiranandani Estate',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: site.address.locality,
+        addressRegion: site.address.region,
+        postalCode: site.address.postalCode,
+        addressCountry: site.address.country,
+      },
+    },
     hasMap: site.maps,
     menu: `${site.url}/menu/`,
     hasMenu: { '@id': `${site.url}/menu/#menu` },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'WhatsApp enquiries',
-      url: `https://wa.me/${site.whatsapp}`,
-    },
+    /**
+     * Both ways in. The phone entry states the number that is actually
+     * answered in-store -- the audit found Google Maps showing the secondary
+     * line (077100 85248) instead of this one, and the NAP fix is a GBP
+     * change, not a code change.
+     */
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'reservations and enquiries',
+        telephone: site.phone,
+        availableLanguage: ['en', 'hi', 'mr'],
+      },
+      {
+        '@type': 'ContactPoint',
+        contactType: 'WhatsApp enquiries',
+        url: `https://wa.me/${site.whatsapp}`,
+      },
+    ],
     sameAs: [site.instagram, ...site.listings],
     // Matches the Google Business Profile listing as of 2 Dec 2026. Closing
     // time is earlier than opening on Fri-Sun, which is schema.org's own

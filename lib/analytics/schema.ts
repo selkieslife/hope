@@ -36,6 +36,12 @@ export const PAGE_TYPES = [
   'custom_cakes',
   'gifting',
   'event_supply',
+  // Added 7 Dec 2026 with the SEO build-out: private gatherings (the owner
+  // confirmed Selkie's will host them), the office snack-box page, and the
+  // dog-friendly page.
+  'parties',
+  'office_snack_boxes',
+  'pet_friendly',
   'qr_hop',
   'other',
 ] as const;
@@ -72,6 +78,11 @@ export const SOURCE_SECTIONS = [
   'event_supply_hero',
   'event_supply_footer',
   'event_supply_range',
+  'parties_hero',
+  'parties_footer',
+  'snack_boxes_hero',
+  'snack_boxes_footer',
+  'pet_friendly_hero',
 ] as const;
 
 /** Product collections that render product cards. */
@@ -95,16 +106,27 @@ export const SECTION_IDS = [
   'product_story',
   'kitchen_story',
   'visit_tease',
+  // Added 7 Dec 2026: the factual block on each dish page, and the
+  // anonymised client-proof block the corporate buyer scrolls for.
+  'dish_good_to_know',
+  'corporate_proof',
 ] as const;
 
 export const CONTACT_METHODS = ['whatsapp', 'phone'] as const;
 
 /**
- * private_booking and commercial from the brief are not used: neither journey
- * exists on the site. event_supply is the weddings & events supply page
- * (DEC W-08: supply only).
+ * event_supply is the weddings & events supply page (DEC W-08: supply only).
+ *
+ * private_booking was unused while Selkie's hosted nothing on site. The owner
+ * confirmed private gatherings on 7 Dec 2026, so /parties/ now emits it.
  */
-export const INQUIRY_TYPES = ['custom_cake', 'gifting', 'event_supply', 'general'] as const;
+export const INQUIRY_TYPES = [
+  'custom_cake',
+  'gifting',
+  'event_supply',
+  'private_booking',
+  'general',
+] as const;
 
 export const PARTNER_PLATFORMS = ['swiggy', 'zomato'] as const;
 export const SOCIAL_PLATFORMS = ['instagram'] as const;
@@ -168,6 +190,19 @@ export const CTA_IDS = [
   'event_supply_hero_phone',
   'event_supply_footer_whatsapp',
   'event_supply_footer_phone',
+  // /parties/ -- private gatherings, kitty parties, workshops
+  'parties_hero_whatsapp',
+  'parties_hero_phone',
+  'parties_footer_whatsapp',
+  'parties_footer_phone',
+  // /gifting/office-snack-boxes/
+  'snack_boxes_hero_whatsapp',
+  'snack_boxes_hero_phone',
+  'snack_boxes_footer_whatsapp',
+  'snack_boxes_footer_phone',
+  // /pet-friendly/
+  'pet_friendly_hero_directions',
+  'pet_friendly_hero_phone',
 ] as const;
 
 export type PageType = (typeof PAGE_TYPES)[number];

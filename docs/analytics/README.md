@@ -134,7 +134,9 @@ Every push also resets every other known key to `undefined`, so GTM's merged dat
 
 It is captured once, at the innermost element carrying `data-track`, by one capture-phase listener. "Open in new tab" from a long-press or context menu cannot be observed.
 
-**Not emitted:** `generate_lead`, `story_open`, `form_error`, `menu_download_click`. Their journeys don't exist (§2). `inquiry_type` values `private_booking` and `commercial` aren't used, for the same reason; `event_supply` is the weddings and events supply page.
+**Not emitted:** `generate_lead`, `story_open`, `form_error`, `menu_download_click`. Their journeys don't exist (§2). `inquiry_type` value `commercial` isn't used, for the same reason; `event_supply` is the weddings and events supply page.
+
+`private_booking` **is** now emitted, from `/parties/` only (7 Dec 2026). The owner confirmed on the same day that Selkie's will host private gatherings, so the journey exists.
 
 Full enums and validation rules live in `lib/analytics/schema.ts`, which is the source of truth. Update this table in the same commit as any change there.
 
@@ -387,3 +389,28 @@ One `contact_click` per activation; the cta_id says which kind of cake enquiry, 
 | `sticky_cakes_whatsapp` | The cake route’s bottom bar | — | `web-cakes-bar` |
 
 `cake_id` and `flavour_id` are stable slugs (a title change does not change them). No message text, name or number is ever sent. A click records intent only: not a sent message, not a booking.
+
+## SEO build-out (added 7 Dec 2026)
+
+Three pages joined the site with the SEO fix PR, and the contract grew with
+them. Nothing about existing events changed, so reports built before this date
+stay valid — the new values simply appear alongside the old ones.
+
+| New route | `page_type` | `audience_context` | Enquiry CTAs |
+|---|---|---|---|
+| `/parties/` | `parties` | `retail` | `parties_hero_*`, `parties_footer_*` (`inquiry_type=private_booking`) |
+| `/gifting/office-snack-boxes/` | `office_snack_boxes` | `commercial` | `snack_boxes_hero_*`, `snack_boxes_footer_*` (`inquiry_type=gifting`) |
+| `/pet-friendly/` | `pet_friendly` | `retail` | `pet_friendly_hero_directions`, `pet_friendly_hero_phone` |
+
+Two `section_id` values were added for `section_view`: `dish_good_to_know`
+(the factual block now on every dish page) and `corporate_proof` (the
+anonymised client-proof block on the snack-box page). Both are worth watching
+for a different reason than the rest — they are the sections a visitor reaches
+only by scrolling past the pitch, so their exposure rate is a readout on
+whether the page is being read or skimmed.
+
+`source_section` gained `parties_hero`, `parties_footer`, `snack_boxes_hero`,
+`snack_boxes_footer` and `pet_friendly_hero`.
+
+GA4 custom dimensions need no change: every new value lands in a parameter
+that is already registered.

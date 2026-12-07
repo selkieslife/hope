@@ -29,7 +29,11 @@ export type EnquiryPlacement =
   | 'gifting_corporate_hero'
   | 'gifting_corporate_footer'
   | 'event_supply_hero'
-  | 'event_supply_footer';
+  | 'event_supply_footer'
+  | 'parties_hero'
+  | 'parties_footer'
+  | 'snack_boxes_hero'
+  | 'snack_boxes_footer';
 
 // Compile-time check that every placement's cta_ids exist in the contract.
 const _ctaCheck: Record<EnquiryPlacement, [CtaId, CtaId]> = {
@@ -39,6 +43,10 @@ const _ctaCheck: Record<EnquiryPlacement, [CtaId, CtaId]> = {
   gifting_corporate_footer: ['gifting_corporate_footer_whatsapp', 'gifting_corporate_footer_phone'],
   event_supply_hero: ['event_supply_hero_whatsapp', 'event_supply_hero_phone'],
   event_supply_footer: ['event_supply_footer_whatsapp', 'event_supply_footer_phone'],
+  parties_hero: ['parties_hero_whatsapp', 'parties_hero_phone'],
+  parties_footer: ['parties_footer_whatsapp', 'parties_footer_phone'],
+  snack_boxes_hero: ['snack_boxes_hero_whatsapp', 'snack_boxes_hero_phone'],
+  snack_boxes_footer: ['snack_boxes_footer_whatsapp', 'snack_boxes_footer_phone'],
 };
 
 export function EnquiryCta({
