@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/menu/',
     '/cakes/',
     '/parties/',
+    '/pet-friendly/',
     '/gifting/corporate/',
     '/gifting/office-snack-boxes/',
     '/gifting/events/',
