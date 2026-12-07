@@ -120,8 +120,7 @@ export default function PartiesPage() {
           </div>
         </dl>
         <p className="meta">
-          Dogs are welcome in the outdoor seating —{' '}
-          <Link href="/pet-friendly">the house rules are here</Link>. Supplying
+          Dogs are welcome in the outdoor seating. Supplying
           desserts to a venue of your own instead?{' '}
           <Link href="/gifting/events">That is event supply →</Link>
         </p>

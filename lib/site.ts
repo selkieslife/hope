@@ -129,8 +129,8 @@ export const site = {
   b2b: {
     /** Order value, not a box count: Aurum, 7 Dec 2026. */
     minimumOrder: 'Rs 5,000' as string | null,
-    /** Still to confirm. e.g. '7 working days for 100+ boxes'. */
-    leadTime: null as string | null,
+    /** Aurum, 7 Dec 2026. */
+    leadTime: '5 working days for under 25 boxes, longer for larger orders' as string | null,
     /** Confirmed by Aurum, 7 Dec 2026. */
     gstInvoice: true as boolean | null,
     /**

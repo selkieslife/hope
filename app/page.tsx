@@ -174,12 +174,6 @@ export default function Home() {
             </Link>
             <p>Birthdays, kitty parties and workshops, hosted upstairs.</p>
           </li>
-          <li className="card">
-            <Link href="/pet-friendly">
-              <h3>Dogs welcome</h3>
-            </Link>
-            <p>Outdoor seating over the park, water bowls on request.</p>
-          </li>
         </ul>
       </section>
     </>

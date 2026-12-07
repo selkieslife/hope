@@ -116,8 +116,6 @@ export function Footer() {
             <br />
             <Link href="/parties">Private gatherings</Link>
             <br />
-            <Link href="/pet-friendly">Dogs welcome</Link>
-            <br />
             <Link href="/gifting/office-snack-boxes">Office snack boxes</Link>
             <br />
             <Link href="/gifting/events">Weddings &amp; events</Link>
