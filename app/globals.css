@@ -1228,6 +1228,15 @@ html:not([data-mode='cafe']) .only-cafe {
   margin-bottom: 0;
 }
 
+/* A dish photo at the top of a country-tab card, in the same round crop the
+   menu uses. Cards with no photo yet keep the plain text front. */
+.mail .postal__photo {
+  width: 7.5rem;
+  height: auto;
+  margin-bottom: auto;
+  flex: none;
+}
+
 .mail .serif {
   font-family: 'Fraunces', Georgia, serif;
   font-weight: 600;

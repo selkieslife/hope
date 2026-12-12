@@ -11,6 +11,13 @@ export interface CountryCard {
   category: string;
   hook: string;
   taste?: string;
+  /** Standard product photo, when one exists. Cards without one stay text-only. */
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageSrcSet?: string;
+  imagePosition?: string;
 }
 
 export interface CountryEntry {
@@ -208,6 +215,20 @@ function PostcardTile({
           onClick={() => setFlipped(true)}
           {...trackClick('product_open', { ...product, interaction_type: 'expand' })}
         >
+          {card.image ? (
+            <img
+              className="plate postal__photo"
+              src={card.image}
+              alt={card.imageAlt ?? ''}
+              width={card.imageWidth}
+              height={card.imageHeight}
+              srcSet={card.imageSrcSet}
+              sizes={card.imageSrcSet ? '9rem' : undefined}
+              loading="lazy"
+              decoding="async"
+              style={card.imagePosition ? { objectPosition: card.imagePosition } : undefined}
+            />
+          ) : null}
           <p className="eyebrow">
             {place} &middot; {card.category}
           </p>

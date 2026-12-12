@@ -7,6 +7,7 @@ import {
   homePreviewFor,
   primaryCountryForProduct,
   productBySlug,
+  productImage,
   storyFor,
 } from '@/lib/content';
 import { defaultHomeCountry, heroSequence, madeHereLabel } from '@/content/featured';
@@ -84,12 +85,19 @@ function buildExplorer(): CountryEntry[] {
     name: country.name,
     cards: homePreviewFor(country.slug).map((product) => {
       const story = storyFor(product.slug);
+      const img = product.image ? productImage(product) : undefined;
       return {
         slug: product.slug,
         name: product.name,
         category: product.category,
         hook: story?.hook ?? product.blurb,
         taste: story?.taste || undefined,
+        image: img?.src,
+        imageAlt: img?.alt,
+        imageWidth: img?.width,
+        imageHeight: img?.height,
+        imageSrcSet: img?.srcSet,
+        imagePosition: img?.position,
       };
     }),
   }));

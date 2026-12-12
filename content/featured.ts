@@ -82,7 +82,7 @@ export const madeHereLabel = {
 export const homeCountryPreviews: Record<Slug, Slug[]> = {
   japan: ['japanese-cream-puff', 'tangzhong-milk-bread', 'seven-seeds-milk-bread'],
   hungary: ['rigo-jancsi'],
-  italy: ['tiramisu', 'pesto-sando', 'dark-chocolate-bomboloni'],
+  italy: ['tiramisu', 'nutella-chocolate-pastry', 'dark-chocolate-bomboloni'],
   france: ['strawberry-fraisier', 'french-cheesecake', 'biscoff-cheesecake'],
   australia: ['fairy-bread-roll'],
   taiwan: ['taiwan-mocha-bun', 'rose-bloom', 'orange-custard-bread'],
