@@ -1,8 +1,8 @@
 ---
 product: dubai-chocolate
-hook: A bar invented in 2021 to satisfy one pregnancy craving.
+hook: Invented in 2021 to satisfy one pregnancy craving.
 taste: Pistachio and tahini, thick and savoury-sweet, with pastry that actually crunches.
-howToEat: Snap it rather than bite it, so you can see the filling.
+howToEat: Take it down through the layers, so you get sponge, pistachio cream and crunch in one go.
 sources:
   - https://en.wikipedia.org/wiki/Dubai_chocolate
   - https://www.thenationalnews.com/lifestyle/food/2026/07/07/fix-founders-on-creating-the-dubai-chocolate-phenomenon-the-world-named-it/
@@ -13,9 +13,12 @@ approvedOn:
 
 ## From our kitchen
 
+We serve it as a cake rather than a bar: dark chocolate sponge layered with
+pistachio cream, under chopped pistachios.
+
 The kataifi pastry is toasted before it goes in. Skip that and it turns soft
-inside the filling within a day, which is why so many versions of this bar have
-no crunch left by the time you eat them.
+inside the filling within a day, which is why so many versions of this have no
+crunch left by the time you eat them.
 
 ## The story
 

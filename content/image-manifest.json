@@ -3,21 +3,97 @@
     "width": 619,
     "height": 406
   },
+  "/img/products/dubai-chocolate.webp": {
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/dubai-chocolate-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/dubai-chocolate.webp",
+        "width": 1254
+      }
+    ]
+  },
+  "/img/products/fairy-bread-roll.webp": {
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/fairy-bread-roll-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/fairy-bread-roll.webp",
+        "width": 1254
+      }
+    ]
+  },
   "/img/products/golden-caterpillar-bread.webp": {
     "width": 1200,
     "height": 800
   },
   "/img/products/japanese-cream-puff.webp": {
-    "width": 619,
-    "height": 406
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/japanese-cream-puff-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/japanese-cream-puff.webp",
+        "width": 1254
+      }
+    ]
+  },
+  "/img/products/nutella-chocolate-pastry.webp": {
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/nutella-chocolate-pastry-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/nutella-chocolate-pastry.webp",
+        "width": 1254
+      }
+    ]
   },
   "/img/products/orange-custard-bread.webp": {
     "width": 900,
     "height": 1200
   },
   "/img/products/rigo-jancsi.webp": {
-    "width": 619,
-    "height": 406
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/rigo-jancsi-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/rigo-jancsi.webp",
+        "width": 1254
+      }
+    ]
+  },
+  "/img/products/strawberry-fraisier.webp": {
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/strawberry-fraisier-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/strawberry-fraisier.webp",
+        "width": 1254
+      }
+    ]
   },
   "/img/products/taiwan-mocha-bun.webp": {
     "width": 1200,
@@ -28,8 +104,18 @@
     "height": 800
   },
   "/img/products/tiramisu.webp": {
-    "width": 619,
-    "height": 406
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/tiramisu-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/tiramisu.webp",
+        "width": 1254
+      }
+    ]
   },
   "/img/visit/step-1-aromas.webp": {
     "width": 1086,
