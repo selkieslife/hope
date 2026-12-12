@@ -244,20 +244,23 @@ export const products: Product[] = [
     originCountry: 'italy',
   },
   {
-    posId: 'PP-0055',
-    posName: 'Mango Tres Leches',
+    // Replaced Mango Tres Leches on the menu, 12 Dec 2026 (owner). Not yet in
+    // a PetPooja export, so TBD-BTL stands in for the POS id, as with the
+    // Strawberry Fraisier above. Swap it at the next export.
+    posId: 'TBD-BTL',
+    posName: 'Biscoff Tres Leches',
     category: 'Desserts',
     diet: ['veg'],
-    slug: 'mango-tres-leches',
-    name: 'Mango Tres Leches',
-    blurb: 'Sponge cake soaked in three milks, topped with fresh mango.',
+    slug: 'biscoff-tres-leches',
+    name: 'Biscoff Tres Leches',
+    blurb: 'Sponge cake soaked in three milks, under whipped Biscoff cream.',
     signature: false,
     craving: 'sweet',
-    profile: ['light', 'fruity'],
+    profile: ['light', 'rich'],
     availability: 'everyday',
     channels: ['outlet'],
-    image: '',
-    imageAlt: 'A square of milk-soaked sponge cake topped with mango',
+    image: '/img/products/biscoff-tres-leches.webp',
+    imageAlt: 'A tub of milk-soaked sponge under piped caramel-coloured Biscoff cream, finished with a drizzle of Biscoff spread',
     giftBoxEligible: false,
     originCountry: 'mexico',
   },
@@ -296,6 +299,29 @@ export const products: Product[] = [
     imageAlt: 'A slice of layered sponge cake with custard and chocolate glaze',
     giftBoxEligible: false,
     originCountry: 'united-states',
+  },
+  {
+    // On the PetPooja menu as `flourless chocolate` (EU category, egg, Rs 275)
+    // but never a website product until 12 Dec 2026. posId is a placeholder in
+    // the same style as its siblings until the next export is mapped.
+    // Naturally made without flour, but NOT labelled gluten-free: that needs
+    // the kitchen's word on the almond flour and shared equipment.
+    posId: 'PP-0074',
+    posName: 'Flourless Chocolate Cake',
+    category: 'Desserts',
+    diet: ['egg'],
+    slug: 'flourless-chocolate-cake',
+    name: 'Flourless Chocolate Cake',
+    blurb: 'No flour at all. Dense, dark and fudgy, the way it sets as it cools.',
+    signature: false,
+    craving: 'sweet',
+    profile: ['rich'],
+    availability: 'everyday',
+    channels: ['outlet'],
+    image: '/img/products/flourless-chocolate-cake.webp',
+    imageAlt: 'A wedge of very dark, dense chocolate cake dusted with cocoa, a smooth quenelle of chocolate resting on top',
+    giftBoxEligible: false,
+    originCountry: 'europe',
   },
   {
     posId: 'PP-0058',

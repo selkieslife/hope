@@ -1,4 +1,18 @@
 {
+  "/img/products/biscoff-tres-leches.webp": {
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/biscoff-tres-leches-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/biscoff-tres-leches.webp",
+        "width": 1254
+      }
+    ]
+  },
   "/img/products/dark-chocolate-babka.webp": {
     "width": 619,
     "height": 406
@@ -27,6 +41,20 @@
       },
       {
         "src": "/img/products/fairy-bread-roll.webp",
+        "width": 1254
+      }
+    ]
+  },
+  "/img/products/flourless-chocolate-cake.webp": {
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "src": "/img/products/flourless-chocolate-cake-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/img/products/flourless-chocolate-cake.webp",
         "width": 1254
       }
     ]

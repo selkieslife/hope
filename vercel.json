@@ -1,8 +1,44 @@
 {
   "redirects": [
-    { "source": "/subscribe", "destination": "/", "permanent": true },
-    { "source": "/subscribe/", "destination": "/", "permanent": true },
-    { "source": "/product", "destination": "/menu/", "permanent": true },
-    { "source": "/product/", "destination": "/menu/", "permanent": true }
+    {
+      "source": "/subscribe",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/subscribe/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/product",
+      "destination": "/menu/",
+      "permanent": true
+    },
+    {
+      "source": "/product/",
+      "destination": "/menu/",
+      "permanent": true
+    },
+    {
+      "source": "/menu/mango-tres-leches",
+      "destination": "/menu/biscoff-tres-leches/",
+      "permanent": true
+    },
+    {
+      "source": "/menu/mango-tres-leches/",
+      "destination": "/menu/biscoff-tres-leches/",
+      "permanent": true
+    },
+    {
+      "source": "/q/mango-tres-leches",
+      "destination": "/q/biscoff-tres-leches/",
+      "permanent": true
+    },
+    {
+      "source": "/q/mango-tres-leches/",
+      "destination": "/q/biscoff-tres-leches/",
+      "permanent": true
+    }
   ]
 }

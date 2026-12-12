@@ -2,7 +2,7 @@
 slug: mexico
 name: Mexico
 hook: A cake that only exists because tinned milk finally stopped spoiling.
-hookProduct: mango-tres-leches
+hookProduct: biscoff-tres-leches
 illustration: mexico
 sources:
   - https://en.wikipedia.org/wiki/Tres_leches_cake
@@ -20,7 +20,7 @@ fast, and everywhere canned milk was sold.
 
 ## A can of milk did the marketing
 
-products: mango-tres-leches
+products: biscoff-tres-leches
 
 Evaporated and condensed milk reached Latin America in large volumes in the
 early twentieth century, and recipes for a milk-soaked sponge followed soon
